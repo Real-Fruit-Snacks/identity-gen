@@ -21,6 +21,7 @@ curl -fsSLO https://github.com/Real-Fruit-Snacks/identity-gen/releases/latest/do
 - [Open Live App](https://real-fruit-snacks.github.io/identity-gen/)
 - [Usage, Seeds, Settings & Development](docs/USAGE.md)
 - [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+- [Issues](https://github.com/Real-Fruit-Snacks/identity-gen/issues): questions and bug reports
 
 ## License
 
