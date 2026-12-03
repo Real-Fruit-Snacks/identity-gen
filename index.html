@@ -367,22 +367,22 @@ try {
     .meter .for { max-width: none; }
   }
   @media (max-width: 899px) {
-    :root { --bar: 112px; }
-    .bar-in { grid-template-columns: auto 1fr; grid-template-areas: "mark acts" "meter meter"; padding-top: var(--s3); padding-bottom: var(--s3); }
-    .meter .segs { width: auto; flex: 1; }
+    :root { --bar: 68px; }
+    .bar-in { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "mark meter acts"; column-gap: var(--s3); padding-top: var(--s2); padding-bottom: var(--s2); }
+    .meter .segs, .meter .for { display: none; }
+    .meter { justify-content: center; font-size: 13px; }
   }
   @media (max-width: 639px) {
-    :root { --gut: 16px; --bar: 100px; }
-    .bar-in { grid-template-columns: auto 1fr auto auto; grid-template-areas: "mark mark . new" "meter meter theme undo"; gap: var(--s2) var(--s2); }
-    h1 { font-size: 22px; }
-    .brand-tile { width: 24px; height: 24px; }
+    :root { --gut: 16px; --bar: 56px; }
+    .bar-in { grid-template-columns: auto 1fr auto; grid-template-areas: "mark . new" "meter undo theme"; gap: 4px 6px; padding-top: 6px; padding-bottom: 6px; }
+    h1 { font-size: 20px; }
+    .brand-tile { width: 22px; height: 22px; }
     .acts { display: contents; }
-    #themebtn { grid-area: theme; padding: 0 10px; } #undo { grid-area: undo; } #new { grid-area: new; }
-    .btn.lux .lux-mode { display: none; }
-    .acts .btn { height: 36px; padding: 0 var(--s3); font-size: 13px; }
+    #themebtn { grid-area: theme; padding: 0 8px; font-size: 11px; } #undo { grid-area: undo; } #new { grid-area: new; }
+    .acts .btn { height: 36px; min-height: 36px; padding: 0 10px; font-size: 12px; }
     .acts .btn kbd, .keys { display: none; }
-    .meter { font-size: 13px; gap: var(--s2); }
-    .meter .for { display: none; }
+    .meter { grid-area: meter; justify-content: flex-start; font-size: 12px; gap: var(--s2); }
+    .meter .segs, .meter .for { display: none; }
     .walk { padding-top: var(--s4); }
     .person { grid-template-columns: 112px minmax(0, 1fr); grid-template-areas: "photo ident" "seed seed" "restore restore" "tools tools"; column-gap: var(--s4); row-gap: var(--s3); align-items: center; }
     .name { font-size: 30px; }
@@ -404,14 +404,22 @@ try {
     .update > span { flex: 1 0 100%; }
   }
   @media (pointer: coarse) {
-    .btn, .btn.sm, .acts .btn, .seg button, .field, .sel select, .pane .sel select { min-height: 44px; height: auto; }
+    .btn, .btn.sm, .seg button, .field, .sel select, .pane .sel select, .torule, .chk label { min-height: 40px; height: auto; }
+    .acts .btn { min-height: 38px; height: auto; }
+    .torule { min-width: 44px; padding: 6px 8px; display: inline-flex; align-items: center; justify-content: center; }
     .ic { min-width: 44px; min-height: 44px; }
+    input[type=range] { min-height: 40px; }
+    input[type=checkbox], input[type=radio] { width: 22px; height: 22px; }
+    .btn kbd { display: none; }
   }
   @media (hover: none) { .r .ic, .r .torule { opacity: 1; } }
   @media (prefers-reduced-transparency: reduce) {
     body.rfs-shell::before { display: none; }
     dialog.rfs-dialog[open]::backdrop { background: rgba(5, 5, 7, 0.92); }
+    :root[data-theme="light"] dialog.rfs-dialog[open]::backdrop { background: rgba(245, 247, 249, 0.92); }
   }
+  .rfs-skip { position: fixed; left: 1rem; top: -4rem; z-index: 120; padding: .55rem .95rem; background: var(--rfs-primary, #1F547A); color: #FFFFFF; border-radius: 4px; font: 600 .85rem/1 var(--rfs-font-mono); text-decoration: none; }
+  .rfs-skip:focus { top: .75rem; }
   @media (forced-colors: active) {
     body.rfs-shell::before { display: none; }
     h1::after, .segs i.on { background: Highlight; }
@@ -457,6 +465,7 @@ try {
 <!-- /rfs:jsonld -->
 </head>
 <body class="rfs-shell">
+<a class="rfs-skip" href="#main-content">Skip to identity</a>
 <header class="bar">
   <div class="bar-in">
     <div class="brand-lockup">
@@ -477,7 +486,7 @@ try {
 </header>
 
 <div class="rfs-scroll-region" id="page-scroll">
-<main class="walk">
+<main class="walk" id="main-content" tabindex="-1">
   <aside class="person" aria-label="The person">
     <div id="photo"></div>
     <div class="avtools">
