@@ -97,14 +97,26 @@ with sync_playwright() as p:
         check(tag + "New identity makes new people", len(names - {"", first}) >= 4)
         check(tag + "portable file has no link to a missing download", page.locator("#offline").count() == 0)
         styles = page.locator("#astyle option").evaluate_all("options => options.map(option => option.value)")
-        check(tag + "all illustration choices are bundled", len(styles) >= 14 and "lorelei" in styles)
+        page.click("#photo")
+        tiles = page.locator(".art-choice")
+        check(tag + "all illustration choices are bundled",
+              len(styles) == 14 and sorted(styles) == sorted(tiles.evaluate_all("a => a.map(b => b.dataset.avatar)")))
+        check(tag + "all local previews decode", tiles.evaluate_all("""async buttons => {
+            const images = buttons.map(b => b.querySelector("img"));
+            await Promise.all(images.map(i => i.decode()));
+            return images.every(i => i.naturalWidth === 512 && i.naturalHeight === 512);
+        }"""))
+        page.keyboard.press("Escape")
         for style in styles:
             page.select_option("#astyle", style)
             page.click("#newphoto")
             page.wait_for_timeout(80)
             check(tag + "avatar renders: " + style, page.locator("#photo svg").count() == 1)
             if style in ["lorelei", "notionists", "openPeeps"]:
-                check(tag + "local character artwork: " + style, page.locator("#photo svg").get_attribute("aria-label") == "Illustrated avatar")
+                title = {"openPeeps": "Open Peeps"}.get(style, style.title())
+                check(tag + "local character artwork: " + style,
+                      title in page.locator("#photo").get_attribute("aria-label") and
+                      title in (page.locator("#photo svg metadata").text_content() or ""))
         page.set_viewport_size({"width": 320, "height": 720})
         page.click("#mobile-tools")
         check(tag + "avatar tools open on mobile", page.locator("#saveimg").is_visible())

@@ -23,12 +23,12 @@ DATE = "2026-11-05T12:00:00Z"
 # (avatar style, seed). The six profiles in the usage guide.
 # Picked by browsing a few dozen seeds for avatars that show the range.
 CARDS = [
-    ("bauhaus", "e8e25d940ed90475-0cb1e29c658cda14"),
-    ("house", "1600a35a099950d8-a170b33839263059"),
+    ("sunset", "e8e25d940ed90475-0cb1e29c658cda14"),
+    ("badge", "1600a35a099950d8-9531985d5d9dc9f8"),
     ("pixel", "881ed162ae2eb154-c7a2ea20b2f14c94"),
-    ("duck", "8f6d05584ef8aa38-18f135d25f557203"),
-    ("pixel", "b2715945795e8229-4f426dcbb394fb36"),
-    ("house", "12bd4acefaecbd38-9531985d5d9dc9f8"),
+    ("bloom", "8f6d05584ef8aa38-18f135d25f557203"),
+    ("notionists", "b2715945795e8229-4f426dcbb394fb36"),
+    ("house", "12bd4acefaecbd38-a170b33839263059"),
 ]
 
 SANS = ("albert-sans-latin.woff2", 700)
@@ -51,7 +51,8 @@ def capture():
             if page.text_content("#seedview") != seed:
                 sys.exit("The app did not load an example seed")
             box, svg = avatar(page.locator("#photo svg").evaluate("e => e.outerHTML"), f"av{index}")
-            cards.append((page.text_content("#name"), style.title(), box, svg))
+            label = page.text_content("#astyle option:checked")
+            cards.append((page.text_content("#name"), label, box, svg))
         browser.close()
     return cards
 
@@ -135,7 +136,8 @@ def avatar(svg, prefix):
 
 def frame(card, x, y, size):
     _, _, box, svg = card
-    return f'<g transform="translate({x} {y}) scale({size / box:.6f})">{svg}</g>'
+    return (f'<svg x="{x}" y="{y}" width="{size}" height="{size}" '
+            f'viewBox="0 0 {box} {box}" fill="none" overflow="hidden">{svg}</svg>')
 
 
 def palette(light):

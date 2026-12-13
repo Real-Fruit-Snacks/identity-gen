@@ -1,6 +1,6 @@
 const VERSION = "1.14.0";
 const CACHE_PREFIX = "identity-gen-";
-const CACHE = CACHE_PREFIX + "rfs3-" + VERSION;
+const CACHE = CACHE_PREFIX + "rfs3-art-" + VERSION;
 const ASSETS = [
   "./", "./index.html", "./manifest.json", "./icon.svg", "./favicon.ico",
   "./download/index.html",
@@ -11,7 +11,7 @@ const ASSETS = [
   "./fonts/albert-sans-latin-ext.woff2", "./fonts/albert-sans-latin.woff2",
   "./fonts/azeret-mono-latin-ext.woff2", "./fonts/azeret-mono-latin.woff2",
   "./assets/rfs.css", "./assets/rfs-components.css", "./assets/identity.css",
-  "./assets/rfs-motion.js", "./assets/illustrations.js",
+  "./assets/rfs-motion.js", "./assets/illustrations.js", "./assets/avatars.js",
   "./assets/afterglow-dark.webp", "./assets/afterglow-light.webp"
 ];
 const files = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));

@@ -68,7 +68,7 @@ def build(src):
             image = "afterglow-%s.webp" % theme
             css = css.replace('url("' + image + '")', 'url("' + data_url(assets / image, "image/webp") + '")')
         out = out.replace(tag, "<style>\n" + css + "</style>")
-    for name in ("illustrations.js", "rfs-motion.js"):
+    for name in ("illustrations.js", "avatars.js", "rfs-motion.js"):
         script = (assets / name).read_text(encoding="utf-8")
         if "</script" in script.lower():
             sys.exit("Unexpected script end in " + name)
@@ -76,7 +76,7 @@ def build(src):
         inline = "<script>\n" + script + "\n</script>"
         # The local illustration library runs before the app. The motion script
         # is deferred on the web, so move it to the end of the portable page.
-        out, count = re.subn(pattern, lambda _: inline if name == "illustrations.js" else "", out)
+        out, count = re.subn(pattern, lambda _: inline if name != "rfs-motion.js" else "", out)
         if count != 1:
             sys.exit("Missing script " + name)
         if name == "rfs-motion.js":

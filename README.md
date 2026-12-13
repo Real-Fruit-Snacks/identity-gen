@@ -13,7 +13,7 @@ Create fictional profiles and avatars offline
 
 1. Choose **New identity** or press <kbd>N</kbd>.
 2. Edit a value or use **Copy** beside the field you need.
-3. Choose an illustration and select **Save PNG** to keep the avatar.
+3. Select the portrait or **Browse** to compare styles. Choose **Use avatar**, then **Save PNG**.
 
 Use fictional examples for mockups, demos and form tests.
 The app keeps your work in this browser profile.
@@ -28,7 +28,7 @@ curl -fL https://real-fruit-snacks.github.io/identity-gen/download/index.html -o
 
 Open `identity-gen.html` in a browser. The file includes the app, fonts and illustrations.
 
-- Pick from 14 offline illustration styles and save a 512 × 512 image.
+- Preview 14 offline illustrations in a square or circle and save a 512 × 512 PNG.
 - Restore a generated profile with its seed and matching settings.
 - Revisit up to ten recent profiles on this device.
 - Copy text, Markdown or JSON and save text or Markdown files.

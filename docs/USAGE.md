@@ -19,6 +19,23 @@ Use fictional data to lay out a profile page, populate a demo or check how a for
 
 **Rules** opens the settings for a particular field. **Settings** opens all options. On narrow screens, **Avatar & seed** reveals the illustration and restore controls.
 
+## Choose an avatar
+
+Select the picture on the profile card or choose **Browse** under **Avatar & seed**. Each preview uses the same profile and avatar seed.
+
+| Style | What you’ll see |
+| --- | --- |
+| Monogram, Initials | The profile’s initials on a faceted badge or a two-tone print |
+| Pixel, Duck, House | A character, a duck on the lake or a building in a seasonal landscape |
+| Sunset, Terrain | Light reflected on the lake or a mountain skyline |
+| Marble, Bauhaus | Flowing bands of color or overlapping geometric shapes |
+| Rings, Bloom | A ringed planet or layers of petals |
+| Lorelei, Notionists, Open Peeps | Three portrait styles with distinct lines, colors and backgrounds |
+
+Choose **Circle** to check how the picture will look in a round frame. **New variations** redraws the collection without changing the profile. Use the arrow keys to compare styles. Choose **Use avatar** to apply the selection or **Cancel** to keep the original.
+
+**New avatar** on the profile card immediately changes the picture. To compare variations before committing to one, use **Browse**. **Save PNG** always writes the full 512 × 512 square, even if you previewed a circle. If clipboard access is unavailable, use the download instead.
+
 ## Recreate a sample
 
 Select **Illustrated**, choose **Pixel** and load this public example with the default settings.
@@ -28,8 +45,6 @@ Select **Illustrated**, choose **Pixel** and load this public example with the d
 ```
 
 The result is Wren Elliott. The two halves of the seed identify the generated fields and the illustration. To repeat a result, keep the same generation settings, illustration style and app version. A seed cannot recover edits, added fields, notes or a remote photo. Export a copy when those details matter.
-
-Use **New avatar** to try another picture while keeping the profile. **Save PNG** writes a 512 × 512 image. If the browser prevents clipboard access, use the file download instead.
 
 ## Keyboard controls
 
@@ -47,10 +62,10 @@ With focus outside an editable field, use the following shortcuts. Buttons and l
 
 ## Storage and privacy
 
-- **Recent** lists up to ten profiles replaced in this browser. Restoring one puts the current profile back in the list.
+- **Recent** lists up to ten profiles replaced in this browser. Restoring one puts the current profile back in the list. Recent and Undo restore a saved profile’s illustration style along with its seed.
 - The app uses local browser storage for the current profile, recent profiles, used names and settings. Anyone with access to this browser profile can read them. Browser cleanup or a private window can discard them.
 - **Reset Identity Gen** asks for confirmation before it clears this app’s saved information. Other apps, the shared color theme and files you exported stay intact.
-- All illustrated avatars work locally. **Photo · online** sends a request to the selected image provider. That provider sees your network address. To stay offline, keep **Illustrated** selected.
+- All illustrated avatars work locally. **Photo · online** sends a request to the selected image provider. That provider sees your network address. Select the photo to inspect the crop. Right-click or touch and hold to save the original. Returning to **Illustrated** restores the local artwork.
 
 ## Offline options
 

@@ -25,6 +25,8 @@ The download test opens the portable HTML from disk with network access blocked.
 
 The gallery renders six sample seeds using the app itself. If a change affects those profiles, review both images and commit any intended changes. To render the README covers and social image, install `resvg-py`, set `RFS_BRAND_ROOT` to a local [brand kit](https://github.com/Real-Fruit-Snacks/rfs-brand) checkout, and run `python docs/art/make-deck.py --cover`.
 
+The profile, gallery and PNG export share [one drawing function](assets/avatars.js). When changing a style, compare the square and circular views, check a saved PNG and load the same seed again. Keep the full square opaque.
+
 The three bundled character styles need no network at runtime. With Node.js and npm installed, `python tools/build-illustrations.py --check` downloads the pinned packages into a temporary directory, rebuilds the bundle and checks it against the copy in `assets/`. Omit `--check` to update the file and its embedded licenses.
 
 ## Offline Windows development

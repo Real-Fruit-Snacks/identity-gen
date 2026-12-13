@@ -58,6 +58,29 @@ with sync_playwright() as p:
 
     styles = page.locator("#astyle option").evaluate_all("items => items.map(item => item.value)")
     check("all 14 illustration choices are available", len(set(styles)) == 14)
+    original_seed = page.text_content("#seedview")
+    page.click("#browse")
+    check("the quick selector and gallery have the same choices in the same order",
+          page.locator("[data-avatar]:enabled").evaluate_all("tiles => tiles.map(tile => tile.dataset.avatar)") == styles)
+    page.click("#studio-reroll")
+    page.click("[data-avatar=bloom]")
+    page.click("[data-round=true]")
+    check("circle previews retain the square artwork",
+          page.locator("#studio-preview.round").count() == 1 and
+          page.locator("#studio-preview").get_attribute("src") == page.locator("[data-avatar=bloom] img").get_attribute("src"))
+    page.keyboard.press("Escape")
+    check("dismissing avatar previews preserves the seed and focus",
+          page.text_content("#seedview") == original_seed and page.evaluate("document.activeElement.id") == "browse")
+    page.click("#photo")
+    page.click("[data-avatar=sunset]")
+    page.click("#studio-use")
+    check("choose a style without changing the seed", page.input_value("#astyle") == "sunset" and
+          page.text_content("#seedview") == original_seed)
+    page.click("#new")
+    page.select_option("#astyle", "initials")
+    page.click("#undo")
+    check("undo restores the style with the profile", page.input_value("#astyle") == "sunset" and
+          page.text_content("#seedview") == original_seed)
     for style in styles:
         page.select_option("#astyle", style)
         page.click("#newphoto")
@@ -231,6 +254,9 @@ with sync_playwright() as p:
         def log_message(self, *a):
             pass
         def do_GET(self):
+            # The test replaces the worker within a single HTTP date tick.
+            if self.path == "/sw.js" and "If-Modified-Since" in self.headers:
+                del self.headers["If-Modified-Since"]
             if failing["page"] and self.path.split("?")[0] in ("/", "/index.html"):
                 self.send_response(503)
                 self.send_header("Content-Type", "text/html")
@@ -258,6 +284,18 @@ with sync_playwright() as p:
     pg.wait_for_timeout(500)
     check("worker preserves other apps' caches", pg.evaluate("caches.has('another-app-v1')"))
     check("worker retires old Identity Gen caches", not pg.evaluate("caches.has('identity-gen-v2.1.1-1.12.0')"))
+    # The first open tab starts without a controller. Its Reload button must
+    # still work when a new worker arrives later in the session.
+    before_update = pg.text_content("#seedview")
+    worker = public / "sw.js"
+    worker.write_text(worker.read_text(encoding="utf-8") + "\n// New build\n", encoding="utf-8")
+    pg.evaluate("async () => { const r = await navigator.serviceWorker.ready; await r.update(); }")
+    pg.wait_for_selector("#reloadbtn", state="visible", timeout=15000)
+    with pg.expect_event("domcontentloaded", timeout=15000):
+        pg.click("#reloadbtn")
+    pg.wait_for_selector("#name:not(:empty)")
+    check("an update on the first visit reloads and keeps the profile",
+          pg.text_content("#seedview") == before_update and not pg.is_visible("#reloadbtn"))
     failing["page"] = True
     pg.reload()
     pg.wait_for_timeout(500)

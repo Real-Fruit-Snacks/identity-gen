@@ -2,24 +2,25 @@
 
 ## 1.14.0
 
-- The profile card, fields, history and export controls adapt to small screens. The new monogram uses initials, and the app has its own icon for browser tabs and installed shortcuts.
-- All 14 illustration styles work offline, including Lorelei, Notionists and Open Peeps. Photo mode requests an external image only after you choose it.
-- Save a portable HTML file from the app footer, even after going offline. The public site now contains only the files the app and the download use.
-- Invalid seeds have an inline explanation. Removing a field or clearing the app asks for confirmation, with Cancel selected first.
-- Reset and offline updates preserve the settings and caches of other apps on the same host.
-- Fixed clearing Full name and refreshing the page replacing the whole identity, password, site and notes included, with a new one that never reached Recent identities.
-- Fixed the JSON export's `seed` holding only the identity half, which Load rejected. It's the full seed now, in the same place.
-- Fixed a refresh after Load bringing back the previous avatar seed and a different avatar.
-- Fixed two open tabs erasing each other's Recent identities and used-names memory. Each reads the saved copy before changing it, and Recent identities and Undo follow changes made in another tab.
-- New identities now go in the used-names memory and skip names, usernames and email handles this device has already given out; before, only a reroll of one of those fields did (12 repeated names in 1,500 new identities, now none). A seed still gives back the same identity.
-- Fixed the service worker caching error responses, so one 503 or 404 for the page replaced the offline copy with the error page. Only successful responses are cached, and for an error the cached page is shown when there is one.
-- Fixed a `|` in a custom field name or security question, or a line break in a value, breaking its row of the Markdown table.
-- Random-character passwords always keep one character type ticked: unticking the last one ticks it again and says why. Before, with none ticked, the password quietly came out all lowercase.
-- Rerolling City, State, Location or Address now rewrites a bio that names the city, and rerolling Bio and then City keeps the new bio's wording.
-- Fixed the reroll button on a row that isn't marked as next needing two clicks in Chromium and Firefox (the first only moved the mark).
-- Fixed a ZIP reroll giving a Portland, ME identity Oregon's 972 prefix.
-- Existing seeds still produce the same fields with matching settings. Select the original illustration style to reproduce an earlier avatar.
-- Browser checks cover each of these.
+### Avatar gallery
+
+- Choose the portrait or **Browse** to compare all 14 styles offline. Check a circular crop, try variations and save a 512 × 512 PNG.
+- Every style has new artwork. Existing seeds reproduce the same profile fields with matching settings. For an exact copy of an older picture, open the seed in the version that created it.
+- Photo mode only contacts the provider after you choose it. Preview a crop without requesting the image again. A failed request brings back the illustration.
+
+### Profiles and exports
+
+- The card, fields, history and export controls adapt to small screens. A new icon identifies Identity Gen in tabs and installed shortcuts.
+- Undo and Recent restore the profile’s illustration style and seed. Clearing Full name no longer replaces the profile on refresh. Two open tabs keep recent profiles and used names in sync.
+- New profiles avoid reusing names, usernames and email handles on this device. Rerolling a field works on the first click. Changes to a city keep addresses, ZIP codes and generated bios consistent.
+- The JSON export includes the full seed. Markdown tables preserve fields containing pipes or line breaks. Loading a seed and refreshing keeps the correct picture.
+- Invalid seeds get an inline explanation. There is always at least one character type enabled for random passwords. Removing a field or clearing the app asks for confirmation with Cancel selected first.
+
+### Offline use
+
+- Choose **Save offline HTML** in the app footer, even after disconnecting. The download includes the program, fonts and all illustration styles.
+- Failed server responses no longer replace the cached page. Updates preserve other apps’ data, and Reload works on the first visit without interrupting other tabs.
+- Windows builds and browser tests now read the app and examples as UTF-8 regardless of the system text encoding.
 
 ## 1.13.0
 - New page layout built around filling in a sign-up form. The fields are listed in the order forms usually ask for them (account, basics, address, profile, extra fields, security questions), one row is marked as next, and <kbd>Enter</kbd> copies it and moves to the next one. Copied rows say "ok · copied" until their value changes, and the bar at the top counts them ("6 of 21 copied", with the site if you entered one).
