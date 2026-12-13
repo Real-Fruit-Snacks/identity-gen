@@ -165,14 +165,14 @@ def gallery(cards, light):
 
 
 def artwork(cards, light):
-    """Fan three actual profile cards across the foreground, leaving the sun clear."""
+    """Keep the cards symmetric about the sun and inside the link preview."""
     _glyphs.clear()
     _, paper, ink, blue, line = palette(light)
     parts = []
-    for i, x, y, angle in [(1, 44, 245, -10), (3, 344, 245, 10), (2, 194, 218, 0)]:
+    for i, x, y, angle in [(1, 70, 265, -9), (3, 340, 265, 9), (2, 205, 246, 0)]:
         card = cards[i]
         name = card[0]
-        parts.append(f'<g transform="translate({x} {y}) scale(.84) rotate({angle} 81 100)">')
+        parts.append(f'<g transform="translate({x} {y}) scale(.73) rotate({angle} 81 100)">')
         parts.append('<rect y="8" width="162" height="200" rx="13" fill="#020913" opacity=".32"/>')
         parts.append(f'<rect width="162" height="200" rx="13" fill="{paper}" stroke="{line}" stroke-width="1.6"/>')
         parts.append(frame(card, 18, 13, 126))
