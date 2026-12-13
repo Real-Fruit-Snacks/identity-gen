@@ -1,22 +1,9 @@
-name        = "identity-gen"
-description = "Offline generator for throwaway signup identities"
+# Render with python docs/art/make-deck.py --cover
+name = "Identity Gen"
+description = "Create fictional profiles and avatars offline"
 
 [panel]
-kind   = "flow"
-status = ["ok generated locally in browser"]
-
-[panel.input]
-label = "Signup Form"
-note  = "zero network"
-chips = ["name", "handle", "email"]
-tone  = "steel-ink"
-
-[panel.tool]
-label = "identity-gen"
-note  = "offline HTML"
-
-[panel.output]
-label = "Stand-in Profile"
-note  = "local only"
-chips = ["name", "handle", "passphrase"]
-tone  = "mint"
+kind = "art"
+file = "profiles-dark.svg"
+file_light = "profiles-light.svg"
+bleed = true

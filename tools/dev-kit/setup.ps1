@@ -31,7 +31,7 @@ $VenvPython = Join-Path $Venv 'Scripts\python.exe'
 
 function Stop-Setup([string[]]$Lines) {
   Write-Host ''
-  foreach ($l in $Lines) { Write-Host $l -ForegroundColor Red }
+  foreach ($l in $Lines) { Write-Host "[x] $l" }
   exit 1
 }
 
@@ -40,8 +40,8 @@ $Exact = (Get-Content (Join-Path $Kit '.python-version') -TotalCount 1).Trim()
 $Minor = ($Exact -split '\.')[0..1] -join '.'
 $Installer = "https://www.python.org/ftp/python/$Exact/python-$Exact-amd64.exe"
 
-Write-Host "identity-gen dev kit: $Kit"
-Write-Host "PowerShell $($PSVersionTable.PSVersion) ($($PSVersionTable.PSEdition))"
+Write-Host "[i] Identity Gen developer kit at $Kit"
+Write-Host "[i] PowerShell $($PSVersionTable.PSVersion) ($($PSVersionTable.PSEdition))"
 
 if (-not [Environment]::Is64BitOperatingSystem) {
   Stop-Setup @('This kit is for 64-bit Windows (its wheels and Chromium are win_amd64 builds).')
@@ -100,21 +100,20 @@ if (-not $found) {
   Stop-Setup $lines
 }
 if ($found.Version -ne $Exact) {
-  Write-Host "Python $($found.Version) at $($found.Path) (CI uses $Exact; any $Minor.x works)" -ForegroundColor Yellow
+  Write-Host "[i] Python $($found.Version) at $($found.Path) (CI uses $Exact; any $Minor.x works)"
 } else {
-  Write-Host "Python $($found.Version) at $($found.Path)"
+  Write-Host "[i] Python $($found.Version) at $($found.Path)"
 }
 
 # --- Virtual environment -----------------------------------------------------------------------------
 if (Test-Path $VenvPython) {
   $have = Get-PythonInfo $VenvPython @()
   if (-not $have -or $have.Version -notlike "$Minor.*") {
-    Write-Host "Replacing $Venv (it isn't Python $Minor)"
-    Remove-Item -Recurse -Force $Venv
+    Stop-Setup @("The existing environment at $Venv uses a different Python version. Extract a fresh kit to a separate folder.")
   }
 }
 if (-not (Test-Path $VenvPython)) {
-  Write-Host "Creating $Venv"
+  Write-Host "[i] Creating $Venv"
   & $found.Path -m venv $Venv
   if ($LASTEXITCODE -ne 0) { Stop-Setup @("Couldn't create the virtual environment at $Venv.") }
 }
@@ -124,7 +123,7 @@ $pipIni = "[global]`r`nno-index = true`r`nfind-links = $Wheels`r`ndisable-pip-ve
 [System.IO.File]::WriteAllText((Join-Path $Venv 'pip.ini'), $pipIni)
 
 $reqs = @('-r', (Join-Path $Kit 'tests\requirements.txt'), '-r', (Join-Path $Kit 'docs\art\requirements.txt'))
-Write-Host 'Installing the wheels from offline\python'
+Write-Host '[i] Installing the wheels from offline\python'
 & $VenvPython -m pip install --no-index --find-links $Wheels --disable-pip-version-check --quiet @reqs
 if ($LASTEXITCODE -ne 0) { Stop-Setup @('pip could not install from offline\python; see the error above.') }
 
@@ -142,18 +141,18 @@ with sync_playwright() as p:
     print(b.version)
     b.close()
 '@
-Write-Host 'Starting the bundled Chromium'
+Write-Host '[i] Starting the bundled Chromium'
 $ErrorActionPreference = 'Continue'
 $chromium = & $VenvPython -c $probe
 $ok = $LASTEXITCODE -eq 0
 $ErrorActionPreference = 'Stop'
 if (-not $ok) { Stop-Setup @("Playwright couldn't start the Chromium in $Browsers; see the error above.") }
-Write-Host "Chromium $chromium"
+Write-Host "[ok] Chromium $chromium"
 
 Write-Host ''
-Write-Host 'Ready. Nothing was downloaded. From the kit folder:' -ForegroundColor Green
+Write-Host '[ok] Offline setup complete. Run these checks from the kit folder.'
 Write-Host ''
-Write-Host "  cd `"$Kit`""
+Write-Host "  Set-Location -LiteralPath `"$Kit`""
 Write-Host '  .venv\Scripts\python.exe tests\test_page.py'
 Write-Host '  .venv\Scripts\python.exe tools\build-standalone.py'
 Write-Host '  .venv\Scripts\python.exe tests\test_download.py --browsers chromium'
@@ -161,6 +160,5 @@ Write-Host '  Get-FileHash docs\assets\deck-*.svg'
 Write-Host '  .venv\Scripts\python.exe docs\art\make-deck.py'
 Write-Host '  Get-FileHash docs\assets\deck-*.svg'
 Write-Host ''
-Write-Host 'The first runs the page checks; the next two build the release index.html into dist\ and open it'
-Write-Host 'from disk with the network blocked. make-deck.py redraws the README deck: the hashes before and'
-Write-Host "after match unless a change altered what the deck's six seeds produce."
+Write-Host '[i] The checks open the app and its portable copy with network access blocked.'
+Write-Host '[i] Both sets of gallery hashes should match unless you changed the sample profiles.'

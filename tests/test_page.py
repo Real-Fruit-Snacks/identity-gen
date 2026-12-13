@@ -22,7 +22,7 @@ with sync_playwright() as p:
 
     name = page.text_content("#name")
     check("identity renders", bool(name and name.strip()))
-    check("password defaults to a passphrase", "-" in page.locator("#account dd").nth(3).text_content())
+    check("password defaults to a passphrase", "-" in page.locator("#account .field-value").nth(3).text_content())
 
     seed = page.text_content("#seedview")
     for _ in range(5):
@@ -42,11 +42,11 @@ with sync_playwright() as p:
     page.click("#addsec")
     page.keyboard.type("What was your first car?")
     page.keyboard.press("Enter")
-    check("security question added", page.locator("#security dt").count() == 1)
+    check("security question added", page.locator("#security .field-name").count() == 1)
     page.click("#addcustom")
     page.keyboard.type("Referral code")
     page.keyboard.press("Enter")
-    check("custom field added", page.locator("#custom dt").count() == 1)
+    check("custom field added", page.locator("#custom .field-name").count() == 1)
 
     with page.expect_download() as d:
         page.click("#dltext")
@@ -86,7 +86,7 @@ with sync_playwright() as p:
     page.evaluate("() => { const r = document.getElementById('kitrate'); r.value = 80; r.dispatchEvent(new Event('input', { bubbles: true })); }")
     check("kit slider updates its label", page.text_content("#kitratev") == "80%")
     page.click("#pwModeChars")
-    check("random-character mode changes the password", len(page.locator("#account dd").nth(3).text_content()) == 20)
+    check("random-character mode changes the password", len(page.locator("#account .field-value").nth(3).text_content()) == 20)
 
     page.click("#themebtn")
     try:   # the switch runs inside a view transition, so it can land a frame after the click
@@ -95,10 +95,28 @@ with sync_playwright() as p:
         pass
     check("theme toggle sets data-theme", page.evaluate("document.documentElement.getAttribute('data-theme')") == "light")
 
+    page.evaluate("localStorage.setItem('another-app:progress', 'keep')")
+    page.click("#reset")
+    check("reset focuses Cancel", page.locator('#confirm [value=cancel]').evaluate("e => e === document.activeElement"))
+    page.keyboard.press("Escape")
+    check("cancelling reset keeps the profile", page.text_content("#name") == name)
     page.click("#reset")
     page.click("#confirm button[value=ok]")
     page.wait_for_timeout(500)
     check("reset produces a fresh identity", page.text_content("#name") != name)
+    check("reset only clears this app", page.evaluate("localStorage.getItem('another-app:progress') === 'keep' && localStorage.getItem('rfs-theme') === 'light'"))
+    page.click("#addcustom")
+    page.keyboard.type("Sample field")
+    page.keyboard.press("Enter")
+    page.click("#custom .remove")
+    check("remove focuses Cancel", page.locator('#remove-row [value=cancel]').evaluate("e => e === document.activeElement"))
+    page.keyboard.press("n")
+    page.keyboard.press("Escape")
+    check("cancel preserves the field and modal blocks shortcuts", page.locator("#custom .field-name").text_content() == "Sample field")
+    page.click("#custom .remove")
+    page.click('#remove-row [value=ok]')
+    page.locator("#custom .field-name").wait_for(state="detached")
+    check("confirmed field removal", not page.locator("#custom .field-name").count())
 
     import re
     v_page = re.search(r'const VERSION = "([^"]+)"', open(os.path.join(ROOT, "index.html")).read()).group(1)
@@ -116,11 +134,11 @@ with sync_playwright() as p:
         return pg
 
     def val(pg, label):   # the value shown on the row with this label
-        return pg.evaluate("""l => { const r = [...document.querySelectorAll('.r')].find(r => r.querySelector('dt').textContent === l);
-            return r ? [...r.querySelector('dd').childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('') : null; }""", label)
+        return pg.evaluate("""l => { const r = [...document.querySelectorAll('.r')].find(r => r.querySelector('.field-name').textContent === l);
+            return r ? [...r.querySelector('.field-value').childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('') : null; }""", label)
 
     def edit(pg, label, text):
-        pg.locator(".r", has=pg.locator(f'dt:text-is("{label}")')).locator("dd").click()
+        pg.locator(".r", has=pg.locator(f'.field-name:text-is("{label}")')).locator(".field-value").click()
         pg.keyboard.press("ControlOrMeta+A")
         if text:
             pg.keyboard.type(text)
@@ -216,8 +234,13 @@ with sync_playwright() as p:
     threading.Thread(target=site.serve_forever, daemon=True).start()
     pg = browser.new_context().new_page()
     pg.on("pageerror", lambda e: errors.append(str(e)))
+    pg.goto(f"http://127.0.0.1:{site.server_address[1]}/manifest.json")
+    pg.evaluate("""async () => {
+        await caches.open('another-app-v1');
+        await caches.open('identity-gen-v2.1.1-1.12.0');
+    }""")
     pg.goto(f"http://127.0.0.1:{site.server_address[1]}/index.html")
-    for _ in range(100):   # the page reloads itself once the worker takes over
+    for _ in range(100):
         try:
             if pg.evaluate("navigator.serviceWorker.controller !== null"):
                 break
@@ -225,6 +248,8 @@ with sync_playwright() as p:
             pass
         time.sleep(0.1)
     pg.wait_for_timeout(500)
+    check("worker preserves other apps' caches", pg.evaluate("caches.has('another-app-v1')"))
+    check("worker retires old Identity Gen caches", not pg.evaluate("caches.has('identity-gen-v2.1.1-1.12.0')"))
     failing["page"] = True
     pg.reload()
     pg.wait_for_timeout(500)
@@ -242,7 +267,7 @@ with sync_playwright() as p:
     pg.click("#addsec")
     pg.keyboard.type("Pet | first name?")
     pg.keyboard.press("Enter")
-    pg.evaluate("""() => { const dd = [...document.querySelectorAll('#custom dd')].pop(); dd.focus(); dd.textContent = 'two\\nlines'; dd.blur(); }""")
+    pg.evaluate("""() => { const dd = [...document.querySelectorAll('#custom .field-value')].pop(); dd.focus(); dd.textContent = 'two\\nlines'; dd.blur(); }""")
     rows = [l for l in clip(pg, "#copymd").splitlines() if l.startswith("|")]
     check("a | in a label or question stays inside its Markdown table cell",
           all(len(re.split(r"(?<!\\)\|", l)) == 4 for l in rows) and any("Code \\| PIN" in l for l in rows))

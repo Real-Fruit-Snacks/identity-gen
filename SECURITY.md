@@ -1,7 +1,7 @@
-# Security
+# Reporting a security issue
 
-identity-gen is one HTML page that runs in your browser. It sends nothing by default and keeps its state in the browser's local storage. Two opt-in features make requests: the Illustrated avatar styles load DiceBear from jsDelivr, and Photo mode fetches an image from the source you pick.
+Keep the details private. Use **Report a vulnerability** on the repository’s Security tab if available. Otherwise, [request a private contact](https://github.com/Real-Fruit-Snacks/.github/issues/new?title=Private%20contact%20request). The contact request is public. Leave out the details and any attachments.
 
-Report a security problem through GitHub's private vulnerability reporting (Security tab, "Report a vulnerability"), not a public issue. I aim to reply within a week.
+In the private report, include the version shown in the footer, your browser and operating system, whether you used the hosted app or an offline file, and steps with fictional data. Omit personal information, saved profiles, seeds and exports.
 
-Only the latest version, the one served at https://real-fruit-snacks.github.io/identity-gen/, is supported.
+See [Storage and privacy](docs/USAGE.md#storage-and-privacy) for what the app saves and when it contacts a photo provider.

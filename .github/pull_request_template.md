@@ -1,5 +1,11 @@
-What changed and why, in a sentence or two.
+## What changes for someone using the app?
 
-- [ ] `python tests/test_page.py` passes
-- [ ] Version bumped in `index.html`, `sw.js` and `CHANGELOG.md` (if this ships)
-- [ ] Existing seeds still produce the same identities, or the CHANGELOG says what changed
+Describe the task and the expected result. Use fictional data in examples.
+
+## Checks
+
+- [ ] The page and portable HTML pass the [browser checks](../CONTRIBUTING.md).
+- [ ] Keyboard use, narrow screens and both themes work.
+- [ ] Existing sample seeds still work, or the changelog explains the difference.
+- [ ] The staged website contains only app files and the offline download.
+- [ ] The changelog covers user-visible changes.

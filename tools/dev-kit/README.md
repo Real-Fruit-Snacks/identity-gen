@@ -40,6 +40,6 @@ Not included: Python; Firefox (`tests/test_download.py` also checks the release 
    .venv\Scripts\python.exe docs\art\make-deck.py
    ```
 
-   The first is the page checks. The next two build the release `index.html` into `dist\` and open it from disk with the network blocked. The last redraws the README deck from six seeds; `docs\assets\deck-*.svg` come out byte-for-byte the same (compare `Get-FileHash` before and after) unless a change altered what those seeds produce.
+   The first is the page checks. The next two build the release `index.html` into `dist\` and open it from disk with the network blocked. The last redraws the profile gallery from six seeds; `docs\assets\deck-*.svg` come out byte-for-byte the same (compare `Get-FileHash` before and after) unless a change altered what those seeds produce.
 
 To make another kit from a changed copy, see `tools/build-dev-kit.py`; that one needs the network.

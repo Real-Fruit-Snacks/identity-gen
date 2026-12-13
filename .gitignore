@@ -4,3 +4,18 @@ Thumbs.db
 node_modules/
 dist/
 .venv/
+
+# Local instructions and working files
+AGENTS.md
+AGENTS.override.md
+.codex/
+/PRODUCT.md
+/DESIGN.md
+/docs/assets/social.png
+/docs/assets/social-light.png
+/docs/assets/cover-dark.png
+/docs/assets/cover-light.png
+/docs/art/fonts/albert-sans-latin.woff2
+/docs/art/fonts/azeret-mono-latin.woff2
+/docs/art/fonts/big-shoulders-stencil-latin.woff2
+/docs/art/fonts/OFL.txt

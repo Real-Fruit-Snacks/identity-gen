@@ -20,7 +20,7 @@ jobs:
       - run: python tests/test_page.py
 
   art:
-    # The README deck is the page's own output for six seeds. Fail if docs/assets/deck-*.svg no longer match
+    # The profile gallery is the page's own output for six seeds. Fail if docs/assets/deck-*.svg no longer match
     # what docs/art/make-deck.py draws from index.html: the script changed, or a seed now makes someone else.
     runs-on: ubuntu-24.04
     steps:
@@ -44,4 +44,6 @@ jobs:
       - run: pip install -r tests/requirements.txt
       - run: python -m playwright install --with-deps --only-shell chromium firefox
       - run: python tools/build-standalone.py
+      - run: python tools/build-pages.py
+      - run: cmp dist/index.html dist/pages/download/index.html
       - run: python tests/test_download.py dist/index.html --browsers chromium,firefox

@@ -40,7 +40,7 @@ LICENCE_FILE = re.compile(r"(^|/)(licen[cs]e|notice|copying|thirdpartynotices)[^
 
 
 def run(cmd, **kw):
-    print("+ " + " ".join(cmd), flush=True)
+    print("[i] " + " ".join(cmd), flush=True)
     subprocess.run(cmd, check=True, **kw)
 
 
@@ -54,26 +54,18 @@ def pinned(req_path, package):
         m = re.match(r"\s*%s\s*==\s*([^\s#;]+)" % re.escape(package), line, re.I)
         if m:
             return m.group(1)
-    sys.exit("%s doesn't pin %s" % (req_path, package))
-
-
-def tool_version(cmd):
-    try:
-        out = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    return out.stdout.strip() if out.returncode == 0 and out.stdout.strip() else None
+    sys.exit("[x] %s doesn't pin %s" % (req_path, package))
 
 
 def check_url(url):
-    """The kit's README names an installer for each tool; make sure it's really there."""
+    """Check the download links in the kit guide."""
     try:
         with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=60) as r:
             if r.status == 200:
                 return
     except OSError as e:
-        sys.exit("can't reach %s (%s); the kit's README would point at nothing" % (url, e))
-    sys.exit("%s answered %s" % (url, r.status))
+        sys.exit("[x] Could not reach %s (%s). Verify the kit download link." % (url, e))
+    sys.exit("[x] %s answered %s" % (url, r.status))
 
 
 def export(ref, dest):
@@ -102,14 +94,14 @@ def wheel_licences(wheels, out):
                         shutil.copyfileobj(src, dst)
                     found += 1
         if not found:
-            sys.exit("no licence file in %s; can't bundle it" % whl)
+            sys.exit("[x] Missing license in %s." % whl)
         rows.append((dist.replace("_", "-"), version, whl))
     return rows
 
 
 def zip_tree(folder, zip_path):
     base = os.path.dirname(folder)
-    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+    with zipfile.ZipFile(zip_path, "x", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for here, dirs, files in os.walk(folder):
             dirs.sort()
             for name in sorted(files):
@@ -125,7 +117,7 @@ def main():
     args = ap.parse_args()
 
     if sys.platform != "win32" or platform.machine().upper() not in ("AMD64", "X86_64"):
-        sys.exit("build the kit on Windows x64: Playwright fetches the browser for the machine it runs on")
+        sys.exit("[x] build the kit on Windows x64: Playwright fetches the browser for the machine it runs on")
 
     os.makedirs(args.out, exist_ok=True)
     stage = tempfile.mkdtemp(prefix="dev-kit-", dir=args.out)
@@ -134,6 +126,10 @@ def main():
         export(args.ref, src)
         version = re.search(r'const VERSION = "([^"]+)"', read(os.path.join(src, "index.html"))).group(1)
         kit = os.path.join(stage, "%s-%s-dev" % (NAME, version))
+        zip_path = os.path.join(args.out, "%s-%s-dev-windows-x64.zip" % (NAME, version))
+        dest = os.path.join(args.out, os.path.basename(kit))
+        if os.path.lexists(zip_path) or (args.keep and os.path.lexists(dest)):
+            sys.exit("[x] The output already exists. Choose a fresh directory with --out.")
         os.rename(src, kit)
         offline = os.path.join(kit, "offline")
         wheels = os.path.join(offline, "python")
@@ -144,12 +140,12 @@ def main():
 
         python = read(os.path.join(kit, ".python-version")).strip()
         if not re.fullmatch(r"3\.\d+\.\d+", python):
-            sys.exit(".python-version should be an exact version like 3.12.10, not %r" % python)
+            sys.exit("[x] .python-version should be an exact version like 3.12.10, not %r" % python)
         minor = "".join(python.split(".")[:2])
         playwright = pinned(os.path.join(kit, "tests", "requirements.txt"), "playwright")
         have = importlib.metadata.version("playwright")
         if have != playwright:
-            sys.exit("this Python has playwright %s; tests/requirements.txt pins %s" % (have, playwright))
+            sys.exit("[x] this Python has playwright %s; tests/requirements.txt pins %s" % (have, playwright))
 
         # Wheels: CPython <minor> on win_amd64, whatever this machine is running.
         reqs = []
@@ -173,7 +169,7 @@ def main():
         shell_dir = "chromium_headless_shell-%s" % shell["revision"]
         installed = sorted(os.listdir(browsers))
         if shell_dir not in installed:
-            sys.exit("expected %s in %s, found %s" % (shell_dir, browsers, installed))
+            sys.exit("[x] expected %s in %s, found %s" % (shell_dir, browsers, installed))
         exe_dir = os.path.join(browsers, shell_dir, "chrome-headless-shell-win64")
         for log in ("debug.log", "chrome_debug.log"):
             if os.path.exists(os.path.join(exe_dir, log)):
@@ -198,10 +194,9 @@ def main():
 
         # setup.ps1 and README.md, from the same commit as the rest.
         shutil.copy(os.path.join(kit, "tools", "dev-kit", "setup.ps1"), offline)
-        pwsh = tool_version(["pwsh", "-NoProfile", "-Command", "$PSVersionTable.PSVersion.ToString()"])
         python_url = "https://www.python.org/ftp/python/%s/python-%s-amd64.exe" % (python, python)
-        pwsh_url = ("https://github.com/PowerShell/PowerShell/releases/download/v%s/PowerShell-%s-win-x64.msi" % (pwsh, pwsh)
-                    if pwsh else "https://github.com/PowerShell/PowerShell/releases/latest")
+        # The locally installed shell version can differ from the public installer filenames.
+        pwsh_url = "https://github.com/PowerShell/PowerShell/releases/latest"
         for url in (python_url, pwsh_url):
             check_url(url)
         values = {
@@ -213,7 +208,7 @@ def main():
             "chromium": shell["browserVersion"],
             "chromium_dir": shell_dir,
             "wheels": "\n  ".join("| %s | %s | `%s` |" % r for r in wheel_rows),
-            "pwsh": "[%s](%s)" % (pwsh_url.rsplit("/", 1)[1], pwsh_url) if pwsh else "[PowerShell 7 releases](%s), x64 MSI" % pwsh_url,
+            "pwsh": "[PowerShell 7 releases](%s), x64 MSI" % pwsh_url,
         }
         readme = read(os.path.join(kit, "tools", "dev-kit", "README.md"))
         readme = re.sub(r"\A<!--.*?-->\n", "", readme, flags=re.S)
@@ -221,17 +216,11 @@ def main():
         with open(os.path.join(offline, "README.md"), "w", encoding="utf-8", newline="\n") as f:
             f.write(readme)
 
-        zip_path = os.path.join(args.out, "%s-%s-dev-windows-x64.zip" % (NAME, version))
-        if os.path.exists(zip_path):
-            os.remove(zip_path)
-        print("zipping %s" % zip_path, flush=True)
+        print("[i] Packaging %s" % zip_path, flush=True)
         zip_tree(kit, zip_path)
         if args.keep:
-            dest = os.path.join(args.out, os.path.basename(kit))
-            if os.path.exists(dest):
-                shutil.rmtree(dest)
             shutil.move(kit, dest)
-        print("wrote %s (%.1f MB)" % (zip_path, os.path.getsize(zip_path) / 1e6))
+        print("[ok] Wrote %s (%.1f MB)" % (zip_path, os.path.getsize(zip_path) / 1e6))
     finally:
         shutil.rmtree(stage, ignore_errors=True)
 

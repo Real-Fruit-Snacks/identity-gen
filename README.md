@@ -1,28 +1,46 @@
 # identity-gen
 
-Offline generator for throwaway signup identities
+Create fictional profiles and avatars offline
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/deck-dark.svg">
-  <img alt="A deck of five identity cards with the middle one in front: Wren Elliott, technical writer in Seattle, with a pixel-art wizard avatar, username olivewillowrook, password View-Shelf-Dial-File-79, birthdate 03/26/1991, phone (555) 017-5184 and seed 881ed162ae2eb154-c7a2ea20b2f14c94. Behind it are cards with a Bauhaus, a lighthouse, a duck in a witch's hat and an astronaut avatar. An N key presses and the deck steps one card left" src="docs/assets/deck-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover-dark.svg">
+  <img src="docs/assets/cover-light.svg" alt="Identity Gen shows sample profile cards with illustrated avatars over an alpine lake at sunrise" width="100%">
 </picture>
 
+[Open Identity Gen](https://real-fruit-snacks.github.io/identity-gen/) · [Read the guide](docs/USAGE.md)
+
+## Try a profile
+
+1. Choose **New identity** or press <kbd>N</kbd>.
+2. Edit a value or use **Copy** beside the field you need.
+3. Choose an illustration and select **Save PNG** to keep the avatar.
+
+Use fictional examples for mockups, demos and form tests.
+The app keeps your work in this browser profile.
+
+## Take it offline
+
+Choose **Save offline HTML** in the app footer, or download the same file with curl.
+
 ```sh
-curl -fsSLO https://github.com/Real-Fruit-Snacks/identity-gen/releases/latest/download/index.html
+curl -fL https://real-fruit-snacks.github.io/identity-gen/download/index.html -o identity-gen.html
 ```
 
-- **Zero-setup web app:** Open [real-fruit-snacks.github.io/identity-gen](https://real-fruit-snacks.github.io/identity-gen/) (or install as a PWA / open the standalone `index.html` offline) and press **New identity** (<kbd>N</kbd>).
-- **Complete stand-in:** Generates name, birthdate, username, email handle (before `@`), passphrase/PIN, phone, address, job, bio, security questions, and a 512px PNG avatar.
-- **Deterministic seeds:** Every identity carries a seed that reproduces both its fields and avatar across devices with matching settings.
-- **Local-first privacy:** Single HTML file with bundled fonts and zero network requests by default; exports plain text, Markdown, or JSON for your password manager.
+Open `identity-gen.html` in a browser. The file includes the app, fonts and illustrations.
 
-## Documentation
+- Pick from 14 offline illustration styles and save a 512 × 512 image.
+- Restore a generated profile with its seed and matching settings.
+- Revisit up to ten recent profiles on this device.
+- Copy text, Markdown or JSON and save text or Markdown files.
 
-- [Open Live App](https://real-fruit-snacks.github.io/identity-gen/)
-- [Usage, Seeds, Settings & Development](docs/USAGE.md)
-- [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
-- [Issues](https://github.com/Real-Fruit-Snacks/identity-gen/issues): questions and bug reports
+Photo mode contacts the image provider when you select it.
+
+## Project
+
+[Usage and shortcuts](docs/USAGE.md) · [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+
+[Report a bug](https://github.com/Real-Fruit-Snacks/identity-gen/issues/new/choose) · [Security](SECURITY.md)
 
 ## License
 
-[MIT](LICENSE). Bundled fonts are SIL OFL 1.1 (`fonts/OFL.txt`); DiceBear Lorelei, Notionists, and Open Peeps styles are CC0.
+[MIT](LICENSE) · [Font licenses](fonts/OFL.txt) · [Illustration credits](docs/USAGE.md#credits)

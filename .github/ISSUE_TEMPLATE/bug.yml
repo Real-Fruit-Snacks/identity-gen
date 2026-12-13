@@ -5,7 +5,7 @@ body:
     id: what
     attributes:
       label: What happened
-      description: What you did, what you saw, and what you expected. A seed that shows it helps.
+      description: List the steps, expected result and what you saw. Use fictional examples. Omit seeds, photos, private notes and exports.
     validations:
       required: true
   - type: input
@@ -13,13 +13,13 @@ body:
     attributes:
       label: Version
       description: Shown at the bottom of the page
-      placeholder: "v1.13.0"
+      placeholder: "v1.14.0"
     validations:
       required: true
   - type: input
     id: browser
     attributes:
       label: Browser and OS
-      placeholder: "Firefox 131, Windows 11"
+      placeholder: "Browser version and operating system"
     validations:
       required: true

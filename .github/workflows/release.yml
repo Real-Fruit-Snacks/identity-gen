@@ -132,7 +132,7 @@ jobs:
           .venv\Scripts\python.exe tools\build-standalone.py --out "$env:RUNNER_TEMP\kit-dist"
           if ($LASTEXITCODE) { exit 1 }
           .venv\Scripts\python.exe tests\test_download.py "$env:RUNNER_TEMP\kit-dist\index.html" --browsers chromium
-      - name: Art check (the README deck redraws byte-for-byte)
+      - name: Art check (the profile gallery redraws byte-for-byte)
         working-directory: ${{ env.KIT }}
         shell: pwsh
         run: |
@@ -197,6 +197,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # A maintainer can publish the checked manual build. Its tag runs these checks again.
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
+          if grep -Fxq -- "$GITHUB_REF_NAME" <<< "$tags"; then
+            echo "[ok] The release already exists. Preserving its author and files."
+            exit 0
+          fi
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
             --title "$GITHUB_REF_NAME" --notes-file notes.md \
             assets/index.html assets/identity-gen-*-dev-windows-x64.zip assets/SHA256SUMS.txt

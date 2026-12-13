@@ -95,11 +95,21 @@ with sync_playwright() as p:
             page.click("#new")
             names.add((page.text_content("#name") or "").strip())
         check(tag + "New identity makes new people", len(names - {"", first}) >= 4)
-        for style in ["pixel", "duck", "house"]:
+        check(tag + "portable file has no link to a missing download", page.locator("#offline").count() == 0)
+        styles = page.locator("#astyle option").evaluate_all("options => options.map(option => option.value)")
+        check(tag + "all illustration choices are bundled", len(styles) >= 14 and "lorelei" in styles)
+        for style in styles:
             page.select_option("#astyle", style)
             page.click("#newphoto")
             page.wait_for_timeout(80)
             check(tag + "avatar renders: " + style, page.locator("#photo svg").count() == 1)
+            if style in ["lorelei", "notionists", "openPeeps"]:
+                check(tag + "local character artwork: " + style, page.locator("#photo svg").get_attribute("aria-label") == "Illustrated avatar")
+        page.set_viewport_size({"width": 320, "height": 720})
+        page.click("#mobile-tools")
+        check(tag + "avatar tools open on mobile", page.locator("#saveimg").is_visible())
+        check(tag + "no sideways scrolling", page.evaluate("document.querySelector('#page-scroll').scrollWidth <= innerWidth"))
+        page.set_viewport_size({"width": 900, "height": 1200})
         check(tag + "seed shown", bool((page.text_content("#seedview") or "").strip()))
         check(tag + "footer shows the version", (page.text_content("#ver") or "").startswith("v"))
 

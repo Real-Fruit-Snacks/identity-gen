@@ -1,40 +1,42 @@
-# Contributing
+# Contributing to Identity Gen
 
-Bug reports and pull requests are welcome.
+Open `index.html` from a checkout to work on the app. Keep the adjacent assets in place. For service worker testing, run `python tools/build-pages.py` and serve `dist/pages` on localhost. Use fictional data in tests and bug reports.
 
-- Keep it one file with no build step and no runtime dependencies. Anything that needs the network stays opt-in and says so in the UI.
-- Same seed, same identity and same avatar. Don't change generation in a way that alters what an existing seed produces unless the change says so in `CHANGELOG.md`. The README deck is drawn from six seeds, and the `art` check fails when they change; if that's intended, redraw it with `python docs/art/make-deck.py` (setup in the README) and commit the two SVGs.
-- Bump the version in all three places (`const VERSION` in `index.html`, `sw.js`, the top of `CHANGELOG.md`) for any change that ships. To release, push the tag `vX.Y.Z` from `main`: `.github/workflows/release.yml` checks the changelog has that section, builds the release `index.html` and the dev kit, runs the checks below against both with the network cut off, and publishes them with `SHA256SUMS.txt`.
-- Versions are pinned in one place each, and CI, the dev kit and the release all read them: Python in `.python-version`, Playwright in `tests/requirements.txt`, the art tools in `docs/art/requirements.txt` (keep its Playwright the same as the tests').
-- Run the checks before opening a PR, and add one for new behaviour:
+Preserve existing seeds whenever possible. Explain any change to the results in the [changelog](CHANGELOG.md). Keep illustrations local, and show the user when an option needs a network request.
+
+## Browser checks
+
+Use Python 3.12 in a virtual environment. The exact CI version is in [.python-version](.python-version). From the repository root, run these commands.
 
 ```sh
-pip install -r tests/requirements.txt
-python -m playwright install chromium
+python -m pip install -r tests/requirements.txt -r docs/art/requirements.txt
+python -m playwright install chromium firefox
 python tests/test_page.py
+python tools/build-standalone.py
+python tests/test_download.py
+python tools/build-pages.py
+python docs/art/make-deck.py
+git diff --exit-code -- docs/assets/deck-dark.svg docs/assets/deck-light.svg
 ```
 
-`tests/test_download.py` checks the file a release attaches: build it with `python tools/build-standalone.py`, then run the test (it wants `python -m playwright install chromium firefox`, or pass `--browsers chromium`).
+The download test opens the portable HTML from disk with network access blocked. The Pages builder copies a fixed list of app resources and puts the same portable file in `dist/pages/download/`. Only `dist/pages/` is deployed.
 
-## Developing offline
+## Artwork
 
-Each release has `identity-gen-<version>-dev-windows-x64.zip`, for working on the page on Windows x64 with no network. It unzips to `identity-gen-<version>-dev/`: the repo at that tag (without `.git`) plus `offline/`, which holds the Python wheels for `tests/requirements.txt` and `docs/art/requirements.txt`, the Chromium headless shell Playwright runs, their licences, and `setup.ps1`. `offline/README.md` in the kit lists every version.
+The gallery renders six sample seeds using the app itself. If a change affects those profiles, review both images and commit any intended changes. To render the README covers and social image, install `resvg-py`, set `RFS_BRAND_ROOT` to a local [brand kit](https://github.com/Real-Fruit-Snacks/rfs-brand) checkout, and run `python docs/art/make-deck.py --cover`.
 
-It doesn't include Python. Install it first:
+The three bundled character styles need no network at runtime. With Node.js and npm installed, `python tools/build-illustrations.py --check` downloads the pinned packages into a temporary directory, rebuilds the bundle and checks it against the copy in `assets/`. Omit `--check` to update the file and its embedded licenses.
 
-| Tool | Version | Installer that works offline |
-|---|---|---|
-| Python, 64-bit | 3.12.10, as in `.python-version` (any 3.12.x works) | [python-3.12.10-amd64.exe](https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe) |
-| PowerShell | Windows PowerShell 5.1, part of Windows 10 and 11, or PowerShell 7 | [PowerShell 7 releases](https://github.com/PowerShell/PowerShell/releases), x64 MSI |
+## Offline Windows development
 
-Then:
+Use the Windows x64 developer kit from [Releases](https://github.com/Real-Fruit-Snacks/identity-gen/releases). Install [64-bit Python 3.12.10](https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe) first. Extract the ZIP to a fresh directory. From the extracted folder, run the setup script with Windows PowerShell 5.1 or PowerShell 7.
 
 ```powershell
-tar -xf identity-gen-<version>-dev-windows-x64.zip
-cd identity-gen-<version>-dev
 powershell -ExecutionPolicy Bypass -File offline\setup.ps1
 ```
 
-`setup.ps1` checks for Python 3.12 and says what's missing if it isn't there. It makes `.venv` in the kit, installs the wheels from `offline\python` without asking any package index, points Playwright in `.venv` at the bundled Chromium, starts it once, and prints the commands that run the page checks, the release-file check (Chromium only, since Firefox isn't in the kit) and the art check.
+The script installs wheels into a local virtual environment and checks the included Chromium headless shell. Follow the printed commands. The kit includes the gallery tools and the prebuilt illustration bundle. Firefox, Node.js and the separate brand kit are optional for other tasks.
 
-`tools/build-dev-kit.py` builds the kit, from `tools/dev-kit/setup.ps1` and `tools/dev-kit/README.md`. The release workflow builds it on Windows, unzips it on a clean runner, cuts off package registries and the internet, and runs `setup.ps1` (in Windows PowerShell 5.1 and in PowerShell 7) and every check from the unzipped kit before it publishes anything.
+## Releases
+
+Keep the version in `index.html`, `sw.js` and the newest changelog heading in sync. A manual **Release** workflow run checks the portable file and Windows kit without publishing. A matching version tag on the reviewed main commit runs the checks and publishes the HTML, ZIP and SHA-256 checksums.

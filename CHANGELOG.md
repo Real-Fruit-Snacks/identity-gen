@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.14.0
+
+- The profile card, fields, history and export controls adapt to small screens. The new monogram uses initials, and the app has its own icon for browser tabs and installed shortcuts.
+- All 14 illustration styles work offline, including Lorelei, Notionists and Open Peeps. Photo mode requests an external image only after you choose it.
+- Save a portable HTML file from the app footer. The public site now contains only the files the app and the download use.
+- Invalid seeds have an inline explanation. Removing a field or clearing the app asks for confirmation, with Cancel selected first.
+- Reset and offline updates preserve the settings and caches of other apps on the same host.
 - Fixed clearing Full name and refreshing the page replacing the whole identity, password, site and notes included, with a new one that never reached Recent identities.
 - Fixed the JSON export's `seed` holding only the identity half, which Load rejected. It's the full seed now, in the same place.
 - Fixed a refresh after Load bringing back the previous avatar seed and a different avatar.
@@ -12,7 +18,7 @@
 - Rerolling City, State, Location or Address now rewrites a bio that names the city, and rerolling Bio and then City keeps the new bio's wording.
 - Fixed the reroll button on a row that isn't marked as next needing two clicks in Chromium and Firefox (the first only moved the mark).
 - Fixed a ZIP reroll giving a Portland, ME identity Oregon's 972 prefix.
-- No change to what a seed produces: every seed gives the same identity and avatar as in 1.13.0. The exports change only where noted above (the JSON `seed`, and `|` and line breaks in Markdown cells).
+- Existing seeds still produce the same fields with matching settings. Select the original illustration style to reproduce an earlier avatar.
 - Browser checks cover each of these.
 
 ## 1.13.0

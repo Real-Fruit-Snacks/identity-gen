@@ -1,10 +1,7 @@
-"""Build the release's index.html: the page with its fonts and icon built in, so the one file works from disk.
+"""Build a single Identity Gen HTML file with local styles, scripts, illustrations, icons and fonts.
 
-The repo's index.html loads fonts/*.woff2 and icons/icon-192.png by relative path, so a copy downloaded on
-its own falls back to system fonts and has no icon. This writes the same page with those files inlined as
-data: URLs, and drops the manifest link, which only matters for installing from the website (a file opened
-from disk can't be installed, and there is no manifest.json next to it). Nothing else changes; the repo's
-index.html stays as it is. The Cyclorama Dawn font licence goes in with the fonts, as a comment above them.
+The install manifest is for the hosted app. Its portable copy carries the font and artwork
+licences inline and needs no other files.
 
     python tools/build-standalone.py            # writes dist/index.html
     python tools/build-standalone.py --out DIR  # writes DIR/index.html
@@ -16,6 +13,7 @@ import base64
 import os
 import re
 import sys
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -55,6 +53,35 @@ def build(src):
         sys.exit("expected one manifest link in index.html")
     out = out.replace(manifest, "")
 
+    # The tab loads the same SVG as the product header. The ICO and PNG fallbacks
+    # are for the hosted version. The portable copy needs no download of itself.
+    out = re.sub(r'<link rel="icon" type="image/png" [^>]+>\n', "", out)
+    out = out.replace('src="icon.svg"', 'src="' + data_url(os.path.join(ROOT, "icon.svg"), "image/svg+xml") + '"')
+    out = re.sub(r'\s*<a href="download/index.html".*?</a>', "", out)
+    assets = Path(ROOT, "assets")
+    for name in ("rfs.css", "rfs-components.css", "identity.css"):
+        tag = '<link rel="stylesheet" href="assets/%s">' % name
+        if out.count(tag) != 1:
+            sys.exit("Missing stylesheet " + name)
+        css = (assets / name).read_text(encoding="utf-8")
+        for theme in ("dark", "light"):
+            image = "afterglow-%s.webp" % theme
+            css = css.replace('url("' + image + '")', 'url("' + data_url(assets / image, "image/webp") + '")')
+        out = out.replace(tag, "<style>\n" + css + "</style>")
+    for name in ("illustrations.js", "rfs-motion.js"):
+        script = (assets / name).read_text(encoding="utf-8")
+        if "</script" in script.lower():
+            sys.exit("Unexpected script end in " + name)
+        pattern = r'<script src="assets/' + re.escape(name) + r'"(?: defer)?></script>'
+        inline = "<script>\n" + script + "\n</script>"
+        # The local illustration library runs before the app. The motion script
+        # is deferred on the web, so move it to the end of the portable page.
+        out, count = re.subn(pattern, lambda _: inline if name == "illustrations.js" else "", out)
+        if count != 1:
+            sys.exit("Missing script " + name)
+        if name == "rfs-motion.js":
+            out = out.replace("</body>", inline + "\n</body>")
+
     with open(os.path.join(ROOT, "fonts", "OFL.txt"), encoding="utf-8") as f:
         ofl = f.read().strip()
     if "*/" in ofl:
@@ -79,7 +106,7 @@ def main():
     path = os.path.join(args.out, "index.html")
     with open(path, "w", encoding="utf-8", newline="\n") as f:   # LF, as committed, whatever the checkout did
         f.write(build(src))
-    print("wrote %s (%d bytes)" % (path, os.path.getsize(path)))
+    print("[ok] Wrote %s (%d bytes)" % (path, os.path.getsize(path)))
 
 
 if __name__ == "__main__":

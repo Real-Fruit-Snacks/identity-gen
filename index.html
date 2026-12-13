@@ -3,15 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>identity-gen — Offline generator for throwaway signup identities</title>
-<meta name="description" content="Offline generator for throwaway signup identities">
+<title>identity-gen — Create fictional profiles and avatars offline</title>
+<meta name="description" content="Create a fictional profile for a form or mockup. Edit fields, save a 512 px avatar and export your example as text, Markdown or JSON. No account required.">
   <link rel="canonical" href="https://real-fruit-snacks.github.io/identity-gen/">
-<meta property="og:title" content="identity-gen — Offline generator for throwaway signup identities">
-<meta property="og:description" content="Offline generator for throwaway signup identities">
+<meta property="og:title" content="Identity Gen — Create fictional profiles and avatars offline">
+<meta property="og:description" content="Create a fictional profile for a form or mockup. Edit fields, save a 512 px avatar and export your example as text, Markdown or JSON. No account required.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://real-fruit-snacks.github.io/identity-gen/docs/assets/social-dark.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
+<meta property="og:url" content="https://real-fruit-snacks.github.io/identity-gen/">
+<meta property="og:image:alt" content="Identity Gen. A sample avatar and profile over a mountain lake.">
+<meta name="twitter:title" content="Identity Gen — Create fictional profiles and avatars offline">
+<meta name="twitter:description" content="Edit a sample profile and save an avatar, all in your browser.">
+<meta name="twitter:image" content="https://real-fruit-snacks.github.io/identity-gen/docs/assets/social-dark.png">
+<meta name="twitter:image:alt" content="Identity Gen. A sample avatar and profile over a mountain lake.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#050507">
@@ -27,423 +33,30 @@ try {
 </script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
-  /* RFS Cyclorama Dawn v2.1.0 tokens — Steel & Beacon Orange + Signal Crimson Fault.
-     Matte Dark (LX 263) is the explicit default; Alabaster Day (LX 512) is an opt-in toggle. */
   @font-face { font-family: "Big Shoulders Stencil"; font-style: normal; font-weight: 700 900; font-display: swap; src: url("fonts/big-shoulders-stencil-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
   @font-face { font-family: "Big Shoulders Stencil"; font-style: normal; font-weight: 700 900; font-display: swap; src: url("fonts/big-shoulders-stencil-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
   @font-face { font-family: "Albert Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/albert-sans-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
   @font-face { font-family: "Albert Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/albert-sans-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
   @font-face { font-family: "Azeret Mono"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("fonts/azeret-mono-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
   @font-face { font-family: "Azeret Mono"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("fonts/azeret-mono-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-  :root, :root[data-theme="dark"] {
-    color-scheme: dark;
-    --rfs-in-oklab: ;
-    --rfs-steel: #1F547A; --rfs-steel-fill: #18496B; --rfs-beacon: #F06E2B; --rfs-beacon-fill: #BD4811;
-    --rfs-bg: #050507; --rfs-surface: #0C0C10; --rfs-raised: #14141A; --rfs-line: rgba(255, 255, 255, 0.14); --rfs-line-strong: #62646D;
-    --rfs-text: #F4F5F8; --rfs-mute: #B3B5C0;
-    --rfs-steel-ink: #74B8E8; --rfs-beacon-ink: #FF9254;
-    --rfs-primary: #F06E2B; --rfs-primary-hover: #FF8442; --rfs-primary-press: #FFA06B; --rfs-on-primary: #050507;
-    --rfs-focus: #FF9254;
-    --rfs-accent: #FFC247; --rfs-signal: #3DDC97;
-    --rfs-fault: #FF5C6C; --rfs-fault-fill: #C92438; --rfs-fault-fill-hover: #E02E44; --rfs-on-fault: #FFFFFF;
-    --rfs-code-bg: #08080B;
-    --rfs-cta-bg: linear-gradient(110deg, #1F547A 0%, #BD4811 100%);
-    --rfs-cta-bg-hover: linear-gradient(110deg, #276895 0%, #D45417 100%);
-    --rfs-cta-bg-press: linear-gradient(110deg, #18496B 0%, #A53C0C 100%);
-    --rfs-horizon-rule: linear-gradient(90deg, #74B8E8 0%, #1F547A 48%, #F06E2B 100%);
-    --rfs-scroll-thumb: #62646D; --rfs-scroll-thumb-hover: #8E91A0;
-    --rfs-wash-steel: rgba(31, 84, 122, 0.34); --rfs-wash-beacon: rgba(240, 110, 43, 0.28);
-    --hover: rgba(244, 245, 248, 0.06); --selection: rgba(240, 110, 43, 0.30); --scrim: rgba(5, 5, 7, 0.78);
-    --lux-dot: #F06E2B;
-  }
-  :root[data-theme="light"] {
-    color-scheme: light;
-    --rfs-steel: #1F547A; --rfs-steel-fill: #18496B; --rfs-beacon: #F06E2B; --rfs-beacon-fill: #BD4811;
-    --rfs-bg: #F5F7F9; --rfs-surface: #FFFFFF; --rfs-raised: #E3E8EE; --rfs-line: rgba(13, 16, 22, 0.16); --rfs-line-strong: #6E7682;
-    --rfs-text: #0D1016; --rfs-mute: #474D59;
-    --rfs-steel-ink: #164669; --rfs-beacon-ink: #AD3D0A;
-    --rfs-primary: #AD3D0A; --rfs-primary-hover: #943207; --rfs-primary-press: #7B2905; --rfs-on-primary: #FFFFFF;
-    --rfs-focus: #AD3D0A;
-    --rfs-accent: #885800; --rfs-signal: #127247;
-    --rfs-fault: #B91C2E; --rfs-fault-fill: #B91C2E; --rfs-fault-fill-hover: #991525; --rfs-on-fault: #FFFFFF;
-    --rfs-code-bg: #EEF2F5;
-    --rfs-cta-bg: linear-gradient(110deg, #18496B 0%, #AD3D0A 100%);
-    --rfs-cta-bg-hover: linear-gradient(110deg, #1F547A 0%, #BD4811 100%);
-    --rfs-cta-bg-press: linear-gradient(110deg, #133A56 0%, #943207 100%);
-    --rfs-horizon-rule: linear-gradient(90deg, #18496B 0%, #1F547A 48%, #AD3D0A 100%);
-    --rfs-scroll-thumb: #6E7682; --rfs-scroll-thumb-hover: #474D59;
-    --rfs-wash-steel: rgba(31, 84, 122, 0.34); --rfs-wash-beacon: rgba(240, 110, 43, 0.32);
-    --hover: rgba(13, 16, 22, 0.05); --selection: rgba(173, 61, 10, 0.20); --scrim: rgba(13, 16, 22, 0.48);
-    --lux-dot: #1F547A;
-  }
-  @supports (background: linear-gradient(in oklab, #1F547A, #BD4811)) {
-    :root { --rfs-in-oklab: in oklab; }
-    :root, :root[data-theme="dark"] {
-      --rfs-cta-bg: linear-gradient(110deg in oklab, #1F547A 0%, #BD4811 100%);
-      --rfs-cta-bg-hover: linear-gradient(110deg in oklab, #276895 0%, #D45417 100%);
-      --rfs-cta-bg-press: linear-gradient(110deg in oklab, #18496B 0%, #A53C0C 100%);
-      --rfs-horizon-rule: linear-gradient(90deg in oklab, #74B8E8 0%, #1F547A 48%, #F06E2B 100%);
-    }
-    :root[data-theme="light"] {
-      --rfs-cta-bg: linear-gradient(110deg in oklab, #18496B 0%, #AD3D0A 100%);
-      --rfs-cta-bg-hover: linear-gradient(110deg in oklab, #1F547A 0%, #BD4811 100%);
-      --rfs-cta-bg-press: linear-gradient(110deg in oklab, #133A56 0%, #943207 100%);
-      --rfs-horizon-rule: linear-gradient(90deg in oklab, #18496B 0%, #1F547A 48%, #AD3D0A 100%);
-    }
-  }
-  :root {
-    --rfs-font-display: "Big Shoulders Stencil", "Arial Narrow", sans-serif;
-    --rfs-font-sans: "Albert Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --rfs-font-mono: "Azeret Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
-    --rfs-ease: cubic-bezier(0.16, 1, 0.3, 1); --rfs-dur-fast: 150ms; --rfs-dur-base: 250ms; --rfs-dur-slow: 520ms;
-    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
-    --r-s: 4px; --r-m: 6px; --r-l: 8px;
-    --bar: 68px; --gut: 48px;
-  }
-
-  * { box-sizing: border-box; }
-  html { height: 100%; overflow: hidden; overflow: clip; background: var(--rfs-bg); color: var(--rfs-text); font: 16px/1.6 var(--rfs-font-sans); -webkit-text-size-adjust: 100%; }
-  body.rfs-shell { margin: 0; position: fixed; inset: 0; isolation: isolate; display: grid; grid-template-rows: auto minmax(0, 1fr); width: 100%; height: 100vh; height: 100dvh; overflow: hidden; overflow: clip; background: var(--rfs-bg); color: var(--rfs-text); caret-color: var(--rfs-beacon-ink); }
-  body.rfs-shell::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background: linear-gradient(100deg var(--rfs-in-oklab), var(--rfs-wash-steel) 0%, transparent 48%, var(--rfs-wash-beacon) 100%);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.08) 45%, rgba(0, 0, 0, 0.52) 82%, #000 100%);
-    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.08) 45%, rgba(0, 0, 0, 0.52) 82%, #000 100%); }
-  .rfs-scroll-region { min-height: 0; overflow-y: auto; overflow-x: clip; overscroll-behavior-y: contain; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--rfs-scroll-thumb) var(--rfs-bg); }
-  @supports not (scrollbar-color: auto) {
-    .rfs-scroll-region { scrollbar-width: auto; }
-    .rfs-scroll-region::-webkit-scrollbar { width: 10px; height: 10px; }
-    .rfs-scroll-region::-webkit-scrollbar-track { background: var(--rfs-bg); }
-    .rfs-scroll-region::-webkit-scrollbar-thumb { background: var(--rfs-scroll-thumb); border: 2px solid var(--rfs-bg); border-radius: 3px; }
-    .rfs-scroll-region::-webkit-scrollbar-thumb:hover { background: var(--rfs-scroll-thumb-hover); }
-  }
-  @media (prefers-contrast: more) {
-    :root, :root[data-theme="dark"] { --rfs-scroll-thumb: var(--rfs-text); }
-    :root[data-theme="light"] { --rfs-scroll-thumb: #0D1016; }
-  }
-  ::selection { background: var(--selection); color: var(--rfs-text); }
-  :focus-visible { outline: 2px solid var(--rfs-focus); outline-offset: 3px; }
-  button, input, select, textarea { font: inherit; color: inherit; }
-  a { color: inherit; text-decoration: underline; text-decoration-color: var(--rfs-line-strong); text-underline-offset: 3px; transition: text-decoration-color var(--rfs-dur-fast) var(--rfs-ease), color var(--rfs-dur-fast) var(--rfs-ease); }
-  @media (hover: hover) { a:hover { color: var(--rfs-steel-ink); text-decoration-color: var(--rfs-beacon-ink); } }
-  kbd { display: inline-block; font: 500 11px/1 var(--rfs-font-mono); padding: 3px 5px; border: 1px solid var(--rfs-line-strong); border-radius: var(--r-s); color: inherit; }
-  [hidden] { display: none !important; }
-  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .label { margin: 0; font: 500 11px/1.2 var(--rfs-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--rfs-mute); }
-
-  /* buttons: quiet secondary by default, Cyclorama Steel->Beacon CTA for New identity, Signal Crimson for destructive */
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); height: 40px; padding: 0 var(--s4); border: 1px solid var(--rfs-line-strong); border-radius: var(--r-m); background: transparent; color: var(--rfs-mute); font: 500 14px/1 var(--rfs-font-sans); white-space: nowrap; cursor: pointer;
-    transition: color var(--rfs-dur-fast) var(--rfs-ease), border-color var(--rfs-dur-fast) var(--rfs-ease), background-color var(--rfs-dur-fast) var(--rfs-ease), transform var(--rfs-dur-fast) var(--rfs-ease); }
-  .btn svg { width: 15px; height: 15px; flex: none; }
-  .btn.sm { height: 32px; padding: 0 var(--s3); font-size: 13px; }
-  .btn kbd { border-color: var(--rfs-line); }
-  @media (hover: hover) { .btn:hover:not(:disabled) { color: var(--rfs-text); border-color: var(--rfs-mute); } }
-  .btn:active:not(:disabled) { transform: translateY(1px); }
-  .btn:disabled { border-color: var(--rfs-line); opacity: 0.58; cursor: default; }
-  .btn:disabled kbd { opacity: 0.6; }
-  .btn.primary { border: 0; background-image: var(--rfs-cta-bg); background-origin: border-box; background-clip: border-box; color: #FFFFFF; font-weight: 600; }
-  .btn.primary kbd { border-color: rgba(255, 255, 255, 0.45); color: #FFFFFF; }
-  @media (hover: hover) { .btn.primary:hover:not(:disabled) { background-image: var(--rfs-cta-bg-hover); color: #FFFFFF; transform: translateY(-1px); } }
-  .btn.primary:active:not(:disabled) { background-image: var(--rfs-cta-bg-press); transform: none; }
-  .btn.done { color: var(--rfs-signal); border-color: var(--rfs-signal); }
-  .btn.fail, .btn.danger { color: var(--rfs-fault); border-color: var(--rfs-fault); }
-  @media (hover: hover) { .btn.danger:hover:not(:disabled) { color: var(--rfs-fault); border-color: var(--rfs-fault); background: color-mix(in oklab, var(--rfs-fault-fill) 14%, transparent); } }
-  .btn.danger.solid { background: var(--rfs-fault-fill); border-color: var(--rfs-fault-fill); color: var(--rfs-on-fault); font-weight: 600; }
-  @media (hover: hover) { .btn.danger.solid:hover:not(:disabled) { background: var(--rfs-fault-fill-hover); border-color: var(--rfs-fault-fill-hover); color: var(--rfs-on-fault); } }
-  .btn.lux { font: 500 12px/1 var(--rfs-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--rfs-text); background: var(--rfs-surface); border-color: var(--rfs-line-strong); padding: 0 12px; }
-  .btn.lux .lux-dot { width: 6px; height: 6px; border-radius: 1px; background: var(--lux-dot); flex: none; }
-  .ic { width: 32px; height: 32px; flex: none; display: grid; place-items: center; padding: 0; border: 1px solid transparent; border-radius: var(--r-s); background: transparent; color: var(--rfs-mute); cursor: pointer;
-    transition: color var(--rfs-dur-fast) var(--rfs-ease), border-color var(--rfs-dur-fast) var(--rfs-ease), opacity var(--rfs-dur-fast) var(--rfs-ease); }
-  .ic svg { width: 15px; height: 15px; }
-  @media (hover: hover) { .ic:hover { color: var(--rfs-text); border-color: var(--rfs-line-strong); } }
-
-  /* inputs & branded customizable select (BRAND.md §12 .rfs-select + native fallback) */
-  .field { width: 100%; min-width: 0; height: 40px; padding: 0 var(--s3); border: 1px solid var(--rfs-line-strong); border-radius: var(--r-m); background: var(--rfs-raised); color: var(--rfs-text); font: 400 14px/1.4 var(--rfs-font-mono); }
-  textarea.field { height: auto; min-height: 112px; padding: var(--s3); line-height: 1.6; resize: vertical; }
-  ::placeholder { color: var(--rfs-mute); opacity: 1; }
-  .sel { position: relative; display: inline-flex; min-width: 0; }
-  .sel select {
-    appearance: none; -webkit-appearance: none;
-    display: inline-flex; align-items: center;
-    height: 40px; padding: 0 36px 0 var(--s3);
-    border: 1px solid var(--rfs-line-strong); border-radius: var(--r-m);
-    background: var(--rfs-raised); color: var(--rfs-text);
-    font: 400 14px/1.25 var(--rfs-font-sans); cursor: pointer;
-    transition: border-color var(--rfs-dur-fast) var(--rfs-ease), background-color var(--rfs-dur-fast) var(--rfs-ease);
-  }
-  @media (hover: hover) { .sel select:hover { border-color: var(--rfs-beacon-ink); } }
-  .sel::after { content: ""; position: absolute; right: 14px; top: 50%; width: 7px; height: 7px; border: solid var(--rfs-steel-ink); border-width: 0 1.5px 1.5px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
-  .sel option, .sel optgroup { background: var(--rfs-surface); color: var(--rfs-text); }
-  @supports (appearance: base-select) {
-    .sel select, .sel select::picker(select) { appearance: base-select; }
-    .sel select { display: inline-flex; align-items: center; justify-content: space-between; gap: 0.65rem; padding: 0 var(--s3); }
-    .sel::after { display: none; }
-    .sel select::picker-icon { color: var(--rfs-steel-ink); margin-inline-start: auto; flex: none; transition: rotate var(--rfs-dur-fast) var(--rfs-ease); }
-    .sel select:open::picker-icon { rotate: 180deg; }
-    .sel select::picker(select) { margin-block-start: 4px; padding: 4px; border: 1px solid var(--rfs-line-strong); border-radius: var(--r-m); background: var(--rfs-surface); color: var(--rfs-text); }
-    .sel select optgroup { padding: 6px 8px 2px; font: 600 11px/1.2 var(--rfs-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--rfs-mute); }
-    .sel select option { padding: 6px 10px; border-radius: var(--r-s); font: 400 14px/1.3 var(--rfs-font-sans); color: var(--rfs-text); cursor: pointer; }
-    .sel select option:hover, .sel select option:focus-visible { background: var(--rfs-raised); }
-    .sel select option::checkmark { color: var(--rfs-beacon-ink); }
-  }
-  input[type=checkbox], input[type=radio] { width: 16px; height: 16px; margin: 0; accent-color: var(--rfs-steel-ink); flex: none; }
-  input[type=range] { width: 100%; margin: 0; accent-color: var(--rfs-beacon-ink); }
-
-  /* pinned top header bar (scrollbar starts strictly below this row) */
-  .bar { position: relative; z-index: 40; background: var(--rfs-bg); border-bottom: 1px solid var(--rfs-line); }
-  .bar-in { max-width: 1440px; min-height: var(--bar); margin: 0 auto; padding: 0 var(--gut); display: grid; grid-template-columns: 1fr auto 1fr; grid-template-areas: "mark meter acts"; align-items: center; gap: var(--s3) var(--s5); }
-  .brand-lockup { grid-area: mark; justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
-  .brand-tile { width: 28px; height: 28px; flex: none; display: block; border-radius: 6px; margin-bottom: 4px; }
-  h1 { margin: 0; position: relative; padding-bottom: 6px; font: 800 24px/1 var(--rfs-font-display); letter-spacing: 0.055em; text-transform: uppercase; white-space: nowrap; }
-  h1::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 1px; background: var(--rfs-horizon-rule); transform-origin: left center; }
-  @media (prefers-reduced-motion: no-preference) { h1::after { animation: draw var(--rfs-dur-slow) var(--rfs-ease) 120ms both; } }
-  @keyframes draw { from { transform: scaleX(0); } }
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-  .meter { grid-area: meter; display: flex; align-items: center; gap: var(--s3); min-width: 0; font-size: 14px; color: var(--rfs-mute); white-space: nowrap; }
-  .segs { display: flex; gap: 2px; width: 200px; height: 6px; flex: none; }
-  .segs i { flex: 1; border-radius: 1px; background: var(--rfs-line); transition: background-color var(--rfs-dur-base) var(--rfs-ease); }
-  .segs i.on { background: var(--rfs-signal); }
-  .meter b { color: var(--rfs-text); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .meter .ok { color: var(--rfs-signal); font-weight: 600; }
-  .meter .for { overflow: hidden; text-overflow: ellipsis; max-width: 22ch; }
-  .acts { grid-area: acts; justify-self: end; display: flex; gap: var(--s2); align-items: center; }
-
-  /* walker */
-  .walk { max-width: 1440px; margin: 0 auto; padding: var(--s6) var(--gut) var(--s7); display: grid; grid-template-columns: clamp(296px, 27vw, 400px) minmax(0, 1fr); gap: var(--s6) var(--s7); align-items: start; }
-  .person { position: sticky; top: var(--s6); display: grid; gap: var(--s4); grid-template-areas: "photo" "tools" "ident" "seed" "restore"; }
-  #photo { grid-area: photo; aspect-ratio: 1 / 1; border: 1px solid var(--rfs-line); border-radius: var(--r-l); overflow: hidden; background: var(--rfs-raised); }
-  #photo svg, #photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  #photo svg { image-rendering: pixelated; }
-  .avtools { grid-area: tools; display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
-  .seg { display: inline-flex; padding: 3px; border: 1px solid var(--rfs-line-strong); border-radius: var(--r-m); background: var(--rfs-surface); }
-  .seg button { height: 32px; padding: 0 var(--s3); border: 0; border-radius: var(--r-s); background: transparent; color: var(--rfs-mute); font: 500 13px/1 var(--rfs-font-sans); cursor: pointer; transition: color var(--rfs-dur-fast) var(--rfs-ease), background-color var(--rfs-dur-fast) var(--rfs-ease); }
-  .seg button[aria-pressed="true"] { background: var(--rfs-raised); color: var(--rfs-text); }
-  @media (hover: hover) { .seg button:hover { color: var(--rfs-text); } }
-  #imgtools { display: flex; flex-wrap: wrap; gap: var(--s2); }
-  #imghint { flex-basis: 100%; margin: 0; font-size: 13px; line-height: 1.5; color: var(--rfs-mute); }
-  .ident { grid-area: ident; }
-  .name { margin: 0; font: 700 46px/0.96 var(--rfs-font-display); letter-spacing: 0.02em; text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
-  .tagline { margin: var(--s2) 0 0; color: var(--rfs-mute); }
-  .seed { grid-area: seed; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px var(--s2); }
-  .seed .label { grid-column: 1 / -1; }
-  .seed code { min-width: 0; padding: 8px 10px; border: 1px solid var(--rfs-line); border-radius: var(--r-s); background: var(--rfs-code-bg); color: var(--rfs-accent); font: 400 11.5px/1.25 var(--rfs-font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .restore { grid-area: restore; display: flex; gap: var(--s2); }
-
-  .list { min-width: 0; border: 1px solid var(--rfs-line); border-radius: var(--r-l); background: var(--rfs-surface); overflow: hidden; }
-  .list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s5); padding: var(--s4) var(--s5); }
-  .list-head h2 { margin: 0; font: 700 28px/1 var(--rfs-font-display); letter-spacing: 0.03em; text-transform: uppercase; }
-  .keys { margin: 0; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); font-size: 13px; color: var(--rfs-mute); }
-  .keys span { display: inline-flex; align-items: center; gap: 6px; }
-  .site { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s3); padding: 0 var(--s5) var(--s4); }
-  .site label { font-size: 14px; color: var(--rfs-mute); }
-  .rows { position: relative; }
-  .cursor { position: absolute; left: 0; right: 0; top: 0; height: 52px; z-index: 0; background: var(--rfs-raised); opacity: 0; pointer-events: none; }
-  .cursor svg { position: absolute; left: 21px; top: 50%; width: 16px; height: 16px; margin-top: -8px; color: var(--rfs-beacon-ink); }
-  @media (prefers-reduced-motion: no-preference) { .cursor.live { transition: transform var(--rfs-dur-base) var(--rfs-ease), height var(--rfs-dur-base) var(--rfs-ease); } }
-  .gh, .gh-hint { position: relative; z-index: 1; }
-  #phraseOpts, #charOpts { display: grid; gap: var(--s4); }
-  .gh { display: flex; align-items: center; gap: var(--s3); min-height: 48px; padding: var(--s2) var(--s5); border-top: 1px solid var(--rfs-line); border-bottom: 1px solid var(--rfs-line); background: var(--rfs-bg); }
-  .gh h3 { flex: 1; color: var(--rfs-steel-ink); }
-  .gh-hint { margin: 0; padding: var(--s3) var(--s5) var(--s4) calc(var(--s5) + 40px + var(--s4)); font-size: 14px; color: var(--rfs-mute); }
-  dl { margin: 0; }
-  .r { position: relative; z-index: 1; display: grid; grid-template-columns: 40px minmax(108px, 156px) minmax(0, 1fr) auto; grid-template-areas: "n dt dd act"; align-items: center; column-gap: var(--s4); min-height: 52px; padding: 6px var(--s5); border-top: 1px solid var(--rfs-line); scroll-margin: var(--s5) 0 var(--s5); }
-  dl > .r:first-child { border-top: 0; }
-  .r .n { grid-area: n; font: 500 12px/1 var(--rfs-font-mono); color: var(--rfs-mute); font-variant-numeric: tabular-nums; transition: opacity var(--rfs-dur-fast) var(--rfs-ease); }
-  .r .n, .r dt { cursor: default; }
-  .r dt { grid-area: dt; font-size: 14px; line-height: 1.3; color: var(--rfs-mute); }
-  .r dd { grid-area: dd; min-width: 0; margin: 0 0 0 -8px; padding: 4px 8px; border-radius: var(--r-s); font: 400 18px/1.4 var(--rfs-font-mono); color: var(--rfs-text); overflow-wrap: anywhere; cursor: text; transition: color var(--rfs-dur-base) var(--rfs-ease); }
-  .r dd small { font-size: 13px; color: var(--rfs-mute); }
-  .r dt[contenteditable] { margin-left: -6px; padding: 3px 6px; border-radius: var(--r-s); color: var(--rfs-text); cursor: text; }
-  .r dt:empty::before { content: "Question the site asked"; color: var(--rfs-mute); }
-  #custom .r dt:empty::before { content: "Field name"; }
-  #custom .r dd:empty::before { content: "Value"; color: var(--rfs-mute); }
-  @media (hover: hover) { .r:hover { background: var(--hover); } .r dd:hover, .r dt[contenteditable]:hover { box-shadow: inset 0 0 0 1px var(--rfs-line-strong); } }
-  .r[data-copied] dd { color: var(--rfs-mute); }
-  .r.next { background: transparent; }
-  .r.next .n { opacity: 0; }
-  .r.next dt { color: var(--rfs-text); }
-  .r.next dd { color: var(--rfs-text); font-weight: 500; }
-  .act { grid-area: act; display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); }
-  .r .ic, .r .torule { opacity: 0; }
-  .r:hover .ic, .r:focus-within .ic, .r.next .ic, .r:hover .torule, .r:focus-within .torule, .r.next .torule { opacity: 1; }
-  .torule { font-size: 13px; color: var(--rfs-mute); background: none; border: 0; padding: 4px 2px; cursor: pointer; text-decoration: underline; text-decoration-color: var(--rfs-line-strong); text-underline-offset: 3px; transition: opacity var(--rfs-dur-fast) var(--rfs-ease), color var(--rfs-dur-fast) var(--rfs-ease); }
-  @media (hover: hover) { .torule:hover { color: var(--rfs-text); text-decoration-color: var(--rfs-beacon-ink); } }
-  .r .kb { display: none; border-color: var(--rfs-beacon-ink); color: var(--rfs-beacon-ink); }
-  .r.next .kb { display: inline-block; }
-  .cp, .gh .btn { border-color: transparent; }
-  .cp { min-width: 100px; }
-  @media (hover: hover) { .cp:hover:not(:disabled), .gh .btn:hover:not(:disabled) { border-color: var(--rfs-line-strong); } }
-  .r.next .cp { color: var(--rfs-text); border-color: var(--rfs-mute); }
-  @media (hover: hover) { .r.next .cp:hover:not(:disabled) { border-color: var(--rfs-text); background: var(--hover); } }
-  .cp.done { color: var(--rfs-signal); border-color: transparent; }
-  .r.next .cp.done { border-color: transparent; }
-  @media (hover: hover) { .cp.done:hover:not(:disabled) { color: var(--rfs-signal); border-color: var(--rfs-signal); } }
-  .notes { padding: var(--s4) var(--s5) var(--s5); }
-  .save { display: grid; gap: var(--s3); padding: var(--s5); border-top: 1px solid var(--rfs-line); }
-  .save h3 { margin: 0; font: 600 16px/1.3 var(--rfs-font-sans); }
-  .save p { margin: 0; font-size: 14px; color: var(--rfs-mute); max-width: 62ch; }
-  .row { display: flex; flex-wrap: wrap; gap: var(--s2); }
-
-  /* rules and history */
-  .more { max-width: 1440px; margin: 0 auto; padding: 0 var(--gut) var(--s7); display: grid; gap: var(--s5); }
-  .more h2 { margin: var(--s4) 0 0; font: 700 28px/1 var(--rfs-font-display); letter-spacing: 0.03em; text-transform: uppercase; }
-  .panes { display: grid; border: 1px solid var(--rfs-line); border-radius: var(--r-l); background: var(--rfs-surface); overflow: hidden; }
-  .panes.three { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.45fr); }
-  .panes.two { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-  .pane { display: grid; gap: var(--s4); align-content: start; padding: var(--s5); scroll-margin-top: var(--s5); transition: background-color var(--rfs-dur-slow) var(--rfs-ease); }
-  .pane + .pane { border-left: 1px solid var(--rfs-line); }
-  .pane.lit { background: var(--rfs-raised); transition-duration: var(--rfs-dur-base); }
-  .pane h3 { margin: 0; font: 600 16px/1.3 var(--rfs-font-sans); }
-  .rng { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s2) var(--s3); font-size: 14px; }
-  .rng label { color: var(--rfs-mute); }
-  .rng input { grid-column: 1 / -1; }
-  .rng output { font: 500 14px/1 var(--rfs-font-mono); color: var(--rfs-text); font-variant-numeric: tabular-nums; }
-  .chk { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s5); }
-  .chk label { display: inline-flex; align-items: center; gap: var(--s2); font-size: 14px; cursor: pointer; }
-  .pane > * { min-width: 0; }
-  .pane .sel select { height: 36px; max-width: 100%; font-family: var(--rfs-font-mono); }
-  .sublabel .sel, .sublabel .sel select { width: 100%; min-width: 0; text-overflow: ellipsis; }
-  .sublabel { display: grid; gap: 6px; font-size: 14px; color: var(--rfs-mute); }
-  .note { margin: 0; font-size: 13px; line-height: 1.55; color: var(--rfs-mute); max-width: 64ch; }
-  .recent { list-style: none; margin: 0; padding: 0; }
-  .recent li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--s3); padding: 10px 0; border-top: 1px solid var(--rfs-line); }
-  .recent li:first-child { border-top: 0; }
-  .recent .who { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
-  .recent .who small { display: block; font: 400 13px/1.4 var(--rfs-font-mono); color: var(--rfs-mute); }
-  .recent .when { font-size: 13px; color: var(--rfs-mute); white-space: nowrap; }
-  .recent li.empty { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); justify-items: start; padding: var(--s4); border: 1px dashed var(--rfs-line-strong); border-radius: var(--r-m); background: var(--rfs-code-bg); font-size: 14px; color: var(--rfs-mute); }
-  .recent li.empty p { margin: 0; max-width: 56ch; }
-  .rfs-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 4px; border: 1px solid var(--rfs-line); background: var(--rfs-surface); color: var(--rfs-text); font: 600 11px/1.1 var(--rfs-font-mono); letter-spacing: 0.04em; }
-  .rfs-badge .k { color: var(--rfs-steel-ink); }
-
-  footer { max-width: 1440px; margin: 0 auto; padding: var(--s5) var(--gut) var(--s7); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2) var(--s5); border-top: 1px solid var(--rfs-line); font-size: 13px; color: var(--rfs-mute); }
-  footer p { margin: 0; max-width: 90ch; }
-  .ver { font: 500 11px/1.6 var(--rfs-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--rfs-steel-ink); }
-
-  .update { position: fixed; left: 50%; bottom: var(--s4); z-index: 60; display: none; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--s2) var(--s3); width: max-content; max-width: calc(100% - 2 * var(--s4)); padding: var(--s3) var(--s4); transform: translateX(-50%); border: 1px solid var(--rfs-line-strong); border-top: 2px solid var(--rfs-beacon); border-radius: var(--r-l); background: var(--rfs-raised); font-size: 14px; }
-  .update.show { display: flex; }
-  .update > span { flex: 1 1 auto; }
-
-  .rfs-toast { position: fixed; inset: auto var(--s4) var(--s4) auto; margin: 0; z-index: 100; padding: 10px 14px; border: 1px solid var(--rfs-line-strong); border-radius: var(--r-m); background: var(--rfs-surface); color: var(--rfs-text); font: 500 13px/1.3 var(--rfs-font-mono); opacity: 0; transform: translateY(6px); transition-property: opacity, transform, display, overlay; transition-duration: var(--rfs-dur-fast); transition-timing-function: var(--rfs-ease); transition-behavior: allow-discrete; }
-  .rfs-toast:popover-open { display: inline-flex; align-items: center; gap: 8px; opacity: 1; transform: translateY(0); }
-  @starting-style { .rfs-toast:popover-open { opacity: 0; transform: translateY(6px); } }
-  .rfs-toast.is-ok { border-color: color-mix(in oklab, var(--rfs-signal) 55%, var(--rfs-line)); background: color-mix(in oklab, var(--rfs-signal) 14%, var(--rfs-surface)); }
-  .rfs-toast.is-ok .k { color: var(--rfs-signal); font-weight: 600; }
-  .rfs-toast.is-fail { border-color: color-mix(in oklab, var(--rfs-fault) 55%, var(--rfs-line)); background: color-mix(in oklab, var(--rfs-fault-fill) 16%, var(--rfs-surface)); }
-  .rfs-toast.is-fail .k { color: var(--rfs-fault); font-weight: 600; }
-
-  dialog.rfs-dialog { width: calc(100% - 2 * var(--s4)); max-width: 28rem; padding: var(--s5); border: 1px solid var(--rfs-line-strong); border-radius: var(--r-l); background: var(--rfs-surface); color: var(--rfs-text); z-index: 80; opacity: 0; transition-property: opacity, transform, display, overlay; transition-duration: var(--rfs-dur-base); transition-timing-function: var(--rfs-ease); transition-behavior: allow-discrete; }
-  dialog.rfs-dialog[open] { opacity: 1; }
-  @starting-style { dialog.rfs-dialog[open] { opacity: 0; } }
-  @media (prefers-reduced-motion: no-preference) {
-    dialog.rfs-dialog { transform: translateY(8px); }
-    dialog.rfs-dialog[open] { transform: translateY(0); }
-    @starting-style { dialog.rfs-dialog[open] { transform: translateY(8px); } }
-  }
-  dialog.rfs-dialog:modal { overscroll-behavior: contain; }
-  dialog.rfs-dialog.is-destructive { border-top: 2px solid var(--rfs-fault-fill); }
-  dialog.rfs-dialog::backdrop { background: transparent; overflow: hidden; overscroll-behavior: contain; transition-property: background-color, display, overlay; transition-duration: var(--rfs-dur-base); transition-timing-function: var(--rfs-ease); transition-behavior: allow-discrete; }
-  dialog.rfs-dialog[open]::backdrop { background: var(--scrim); }
-  @starting-style { dialog.rfs-dialog[open]::backdrop { background: transparent; } }
-  @media (prefers-reduced-motion: reduce) {
-    dialog.rfs-dialog, dialog.rfs-dialog::backdrop, .rfs-toast { transition-duration: 100ms; }
-  }
-  dialog.rfs-dialog h2 { margin: 0 0 var(--s3); font: 700 28px/1 var(--rfs-font-display); letter-spacing: 0.03em; text-transform: uppercase; }
-  dialog.rfs-dialog p { margin: 0; font-size: 15px; color: var(--rfs-mute); }
-  dialog.rfs-dialog .row { justify-content: flex-end; margin-top: var(--s5); }
-
-  @media (max-width: 1199px) {
-    :root { --gut: 32px; }
-    .walk { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
-    .person { position: static; grid-template-columns: 184px minmax(0, 1fr); grid-template-areas: "photo ident" "photo seed" "photo restore" "photo tools"; column-gap: var(--s5); align-items: start; }
-    .name { font-size: 38px; }
-    .panes.three, .panes.two { grid-template-columns: minmax(0, 1fr); }
-    .pane + .pane { border-left: 0; border-top: 1px solid var(--rfs-line); }
-    .segs { width: 88px; }
-    .bar-in { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--s4); }
-    .meter { justify-content: center; }
-    .meter .for { max-width: none; }
-  }
-  @media (max-width: 899px) {
-    :root { --bar: 68px; }
-    .bar-in { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "mark meter acts"; column-gap: var(--s3); padding-top: var(--s2); padding-bottom: var(--s2); }
-    .meter .segs, .meter .for { display: none; }
-    .meter { justify-content: center; font-size: 13px; }
-  }
-  @media (max-width: 639px) {
-    :root { --gut: 16px; --bar: 56px; }
-    .bar-in { grid-template-columns: auto 1fr auto; grid-template-areas: "mark . new" "meter undo theme"; gap: 4px 6px; padding-top: 6px; padding-bottom: 6px; }
-    h1 { font-size: 20px; }
-    .brand-tile { width: 22px; height: 22px; }
-    .acts { display: contents; }
-    #themebtn { grid-area: theme; padding: 0 8px; font-size: 11px; } #undo { grid-area: undo; } #new { grid-area: new; }
-    .acts .btn { height: 36px; min-height: 36px; padding: 0 10px; font-size: 12px; }
-    .acts .btn kbd, .keys { display: none; }
-    .meter { grid-area: meter; justify-content: flex-start; font-size: 12px; gap: var(--s2); }
-    .meter .segs, .meter .for { display: none; }
-    .walk { padding-top: var(--s4); }
-    .person { grid-template-columns: 112px minmax(0, 1fr); grid-template-areas: "photo ident" "seed seed" "restore restore" "tools tools"; column-gap: var(--s4); row-gap: var(--s3); align-items: center; }
-    .name { font-size: 30px; }
-    .seed { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-    .list-head, .site, .gh, .save, .notes { padding-left: var(--s4); padding-right: var(--s4); }
-    .site { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-    .r { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "n dt act" "n dd dd"; row-gap: 0; column-gap: var(--s3); padding: 8px var(--s4) 10px; }
-    .r .torule { display: none; }
-    .r .n { align-self: start; margin-top: 12px; }
-    .r dd { font-size: 16px; }
-    .cursor svg { left: 12px; top: 16px; margin-top: 0; }
-    .cp { min-width: 0; }
-    .r .kb { display: none !important; }
-    .gh-hint { padding-left: var(--s4); }
-    .pane { padding: var(--s4); }
-    .recent li { grid-template-columns: minmax(0, 1fr) auto; }
-    .recent .when { grid-column: 1; grid-row: 2; }
-    .update { width: calc(100% - 2 * var(--s4)); }
-    .update > span { flex: 1 0 100%; }
-  }
-  @media (pointer: coarse) {
-    .btn, .btn.sm, .seg button, .field, .sel select, .pane .sel select, .torule, .chk label { min-height: 40px; height: auto; }
-    .acts .btn { min-height: 38px; height: auto; }
-    .torule { min-width: 44px; padding: 6px 8px; display: inline-flex; align-items: center; justify-content: center; }
-    .ic { min-width: 44px; min-height: 44px; }
-    input[type=range] { min-height: 40px; }
-    input[type=checkbox], input[type=radio] { width: 22px; height: 22px; }
-    .btn kbd { display: none; }
-  }
-  @media (hover: none) { .r .ic, .r .torule { opacity: 1; } }
-  @media (prefers-reduced-transparency: reduce) {
-    body.rfs-shell::before { display: none; }
-    dialog.rfs-dialog[open]::backdrop { background: rgba(5, 5, 7, 0.92); }
-    :root[data-theme="light"] dialog.rfs-dialog[open]::backdrop { background: rgba(245, 247, 249, 0.92); }
-  }
-  .rfs-skip { position: fixed; left: 1rem; top: -4rem; z-index: 120; padding: .55rem .95rem; background: var(--rfs-primary, #1F547A); color: var(--rfs-on-primary, #050507); border-radius: 4px; font: 600 .85rem/1 var(--rfs-font-mono); text-decoration: none; }
-  .rfs-skip:focus { top: .75rem; }
-  @media (forced-colors: active) {
-    body.rfs-shell::before { display: none; }
-    h1::after, .segs i.on { background: Highlight; }
-    .btn.primary, .btn.danger.solid { background: Highlight; color: HighlightText; border-color: ButtonBorder; }
-    .btn, .field, .sel select, .list, .panes, .rfs-badge, .rfs-toast, dialog.rfs-dialog { border-color: CanvasText; }
-    a { color: LinkText; }
-    .label, .tagline, .note, .meter, footer { color: GrayText; }
-  }
-  @media print {
-    html, body.rfs-shell, .rfs-scroll-region { position: static !important; height: auto !important; overflow: visible !important; background: #FFFFFF !important; color: #0D1016 !important; }
-    body.rfs-shell::before, .acts, .avtools, .restore, .update, .rfs-toast, .cp, .ic, .torule, .kb, .keys, .save { display: none !important; }
-    .walk { grid-template-columns: 1fr; padding: 0; gap: 16px; }
-    .person { position: static; grid-template-columns: 120px 1fr; grid-template-areas: "photo ident" "photo seed"; }
-    .list, .panes { border-color: #CFD5DC; background: #FFFFFF; break-inside: avoid; }
-    .gh, .seed code { background: #F5F7F9; color: #0D1016; }
-  }
 </style>
+<link rel="stylesheet" href="assets/rfs.css">
+<link rel="stylesheet" href="assets/rfs-components.css">
+<link rel="stylesheet" href="assets/identity.css">
+<script src="assets/rfs-motion.js" defer></script>
 <!-- rfs:jsonld -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": "identity-gen",
-  "description": "Offline generator for throwaway signup identities",
+  "name": "Identity Gen",
+  "description": "Create a fictional profile for a form or mockup. Edit fields, save a 512 px avatar and export your example as text, Markdown or JSON. No account required.",
   "url": "https://real-fruit-snacks.github.io/identity-gen/",
   "sameAs": "https://github.com/Real-Fruit-Snacks/identity-gen",
   "applicationCategory": "UtilitiesApplication",
@@ -465,38 +78,56 @@ try {
 <!-- /rfs:jsonld -->
 </head>
 <body class="rfs-shell">
-<a class="rfs-skip" href="#main-content">Skip to identity</a>
-<header class="bar">
+<a class="rfs-skip" href="#main-content" tabindex="0">Skip to profile</a>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="rfs-i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"><path class="rfs-p rfs-p-ring" d="M18.65 6.7A8.5 8.5 0 1 1 14.2 3.79"/><path class="rfs-p rfs-p-minute rfs-p-accent" d="M12 12V7"/><path class="rfs-p rfs-p-hour" d="M12 12 15.25 14.25"/></symbol>
+<symbol id="rfs-i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"><path class="rfs-p rfs-p-shackle rfs-p-accent" d="M8 10.5V6L10.5 3.5H13.5L16 6V10.5"/><g class="rfs-p rfs-p-body"><path d="M4.5 10.5H17L19.5 13V20.5H7L4.5 18Z"/><path class="rfs-p rfs-p-slot" d="M12 14.5V16.5"/></g></symbol>
+<symbol id="rfs-i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 4.5H18.5L21 7V19.5H5.5L3 17Z"/><path class="rfs-p rfs-p-hills" d="M4 16.5 8.25 12.25 11 15 15.5 10.5 20.5 15.5"/><rect class="rfs-p rfs-p-sun rfs-p-accent" x="7.5" y="7.5" width="2.5" height="2.5" fill="currentColor" stroke="none"/></symbol>
+<symbol id="rfs-i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"><circle class="rfs-p rfs-p-core rfs-p-accent" cx="12" cy="12" r="4"/><path class="rfs-p rfs-p-rays" d="M12 3V5M12 19V21M3 12H5M19 12H21M5.75 5.75 7 7M17 17 18.25 18.25M18.25 5.75 17 7M7 17 5.75 18.25"/></symbol>
+<symbol id="rfs-i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"><path class="rfs-p rfs-p-moon rfs-p-accent" d="M20.25 14A8 8 0 0 1 10 3.75 8.5 8.5 0 1 0 20.25 14Z"/></symbol>
+<symbol id="rfs-i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"><g class="rfs-p rfs-p-cross"><path class="rfs-p rfs-p-bar" d="M4 12H20"/><path class="rfs-p rfs-p-stem rfs-p-accent" d="M12 4V20"/></g></symbol>
+<symbol id="rfs-i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"><path class="rfs-p rfs-p-tail rfs-p-accent" d="M20.5 12H19.75"/><path class="rfs-p rfs-p-shaft" d="M15.75 12H5"/><path class="rfs-p rfs-p-head" d="M10.5 5.5 4 12 10.5 18.5"/></symbol>
+<symbol id="rfs-i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"><g class="rfs-p rfs-p-spin"><path class="rfs-p rfs-p-upper rfs-p-accent" d="M20 10A8.25 8.25 0 0 0 6 6.25L4 8.5M4 4V9H9"/><path class="rfs-p rfs-p-lower" d="M4 14A8.25 8.25 0 0 0 18 17.75L20 15.5M20 20V15H15"/></g></symbol>
+<symbol id="rfs-i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"><g class="rfs-p rfs-p-lid rfs-p-accent"><path d="M3.5 6.5H20.5M9 6.5V3.5H15V6.5"/></g><g class="rfs-p rfs-p-bin"><path d="M5.5 7V18L8 20.5H16L18.5 18V7"/><path d="M10 11V16M14 11V16"/></g></symbol>
+<symbol id="rfs-i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"><g class="rfs-p rfs-p-arrow rfs-p-accent"><path d="M12 3.5V14M7 10 12 15 17 10"/></g><path class="rfs-p rfs-p-tray" d="M3.5 16V18L5.5 20H18.5L20.5 18V16"/></symbol>
+<symbol id="rfs-i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"><path class="rfs-p rfs-p-tail rfs-p-accent" d="M3.5 12H4.25"/><path class="rfs-p rfs-p-shaft" d="M8.25 12H19"/><path class="rfs-p rfs-p-head" d="M13.5 5.5 20 12 13.5 18.5"/></symbol>
+</svg>
+<header class="bar rfs-shell-header">
   <div class="bar-in">
-    <div class="brand-lockup">
-      <svg class="brand-tile" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><defs><linearGradient id="ig-h" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#133954"/><stop offset="44%" stop-color="#1F547A"/><stop offset="76%" stop-color="#CC5016"/><stop offset="100%" stop-color="#F06E2B"/></linearGradient><linearGradient id="ig-f" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="42%" stop-color="#FFFFFF" stop-opacity="0.07"/><stop offset="76%" stop-color="#FFFFFF" stop-opacity="0.54"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.96"/></linearGradient><mask id="ig-m" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#ig-f)"/></mask></defs><rect width="64" height="64" rx="14" fill="#050507"/><rect width="64" height="64" rx="14" fill="url(#ig-h)" opacity="0.78" mask="url(#ig-m)"/><rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.25"/><g fill="none" stroke-linecap="square" stroke-linejoin="miter"><rect x="10.5" y="15.5" width="43" height="33" rx="2.5" stroke="#F4F5F8" stroke-width="3.8"/><rect x="17.5" y="23" width="9" height="9" fill="#74B8E8"/><path fill="#F4F5F8" d="M16.5 42V36.5H27.5V42Z"/><path stroke="#F4F5F8" stroke-width="3.8" d="M33 27H46.5 M33 37H43.5"/></g></svg>
-      <h1>identity-gen</h1>
-    </div>
+    <div class="brand-lockup"><img src="icon.svg" width="38" height="38" alt=""><h1>Identity Gen</h1></div>
     <div class="meter" id="meter">
       <span class="segs" id="segs" aria-hidden="true"></span>
       <span id="metertext"><b>0</b> of 21 copied</span>
-      <span class="for" id="meterfor"></span>
+      <span id="meterfor"></span>
     </div>
     <div class="acts">
-      <button class="btn lux" id="themebtn" type="button" title="Switch between LX 263 Dark and LX 512 Light" aria-label="Switch theme"><span class="lux-dot" aria-hidden="true"></span><span class="lux-code">LX 263</span><span class="lux-mode"> DARK</span></button>
-      <button class="btn" id="undo" type="button" title="Bring back the previous identity" disabled>Undo <kbd>U</kbd></button>
-      <button class="btn primary" id="new" type="button">New identity <kbd>N</kbd></button>
+      <button class="btn" id="themebtn" type="button" aria-label="Switch to light mode"><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#rfs-i-sun"/></svg></button>
+      <button class="btn" id="undo" type="button" title="Restore the previous profile (U)" aria-keyshortcuts="U" disabled><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#rfs-i-arrow-left"/></svg><span>Undo</span> <kbd aria-hidden="true">U</kbd></button>
+      <button class="btn primary" id="new" type="button" aria-keyshortcuts="N"><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#rfs-i-plus"/></svg>New identity <kbd aria-hidden="true">N</kbd></button>
     </div>
   </div>
 </header>
 
 <div class="rfs-scroll-region" id="page-scroll">
 <main class="walk" id="main-content" tabindex="-1">
-  <aside class="person" aria-label="The person">
-    <div id="photo"></div>
-    <div class="avtools">
+  <aside class="person" aria-label="Sample profile">
+    <div class="portrait"><div id="photo" role="img" aria-label="Current avatar"></div></div>
+    <div class="portrait-meta"><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#rfs-i-lock"/></svg> Local profile</div>
+    <div class="ident">
+      <h2 class="name" id="name"></h2>
+      <p class="tagline" id="tagline"></p>
+    </div>
+    <nav class="jump" aria-label="Profile sections"><button type="button" id="mobile-tools" aria-expanded="false" aria-controls="avatar-tools seed-tools">Avatar &amp; seed</button><a href="#rules">Settings</a><a href="#history">Recent</a><a href="#export">Export</a></nav>
+    <div class="avtools" id="avatar-tools">
+      <h3 class="label">Avatar</h3>
       <div class="seg" role="group" aria-label="Avatar source">
         <button type="button" data-style="local" aria-pressed="true">Illustrated</button>
-        <button type="button" data-style="real" aria-pressed="false">Photo</button>
+        <button type="button" data-style="real" aria-pressed="false" title="Loads an external image">Photo · online</button>
       </div>
       <span id="imgtools">
         <span class="sel"><select id="astyle" aria-label="Illustration style">
           <optgroup label="People">
+            <option value="badge">Monogram</option>
             <option value="initials">Initials</option>
             <option value="pixel">Pixel</option>
             <option value="duck">Duck</option>
@@ -512,129 +143,133 @@ try {
             <option value="rings">Rings</option>
             <option value="bloom">Bloom</option>
           </optgroup>
-          <optgroup label="Illustrated (needs internet)">
+          <optgroup label="Characters">
             <option value="lorelei">Lorelei</option>
             <option value="notionists">Notionists</option>
             <option value="openPeeps">Open Peeps</option>
           </optgroup>
         </select></span>
       </span>
-      <button class="btn" id="newphoto" type="button">New avatar <kbd>P</kbd></button>
+      <button class="btn" id="newphoto" type="button" aria-keyshortcuts="P">New avatar <kbd aria-hidden="true">P</kbd></button>
       <span class="row" id="imgsave"><button class="btn" id="saveimg" type="button">Save PNG</button><button class="btn" id="copyimg" type="button">Copy image</button></span>
       <p id="imghint">Right-click the photo to save or copy it.</p>
     </div>
-    <div class="ident">
-      <h2 class="name" id="name"></h2>
-      <p class="tagline" id="tagline"></p>
-    </div>
-    <div class="seed">
-      <span class="label">Seed</span><code id="seedview"></code>
-      <button class="btn sm" id="copyseed" type="button">Copy</button>
-    </div>
-    <div class="restore">
-      <label class="vh" for="seedin">Seed to restore</label>
-      <input class="field" id="seedin" type="text" placeholder="Paste a seed to restore" spellcheck="false" autocomplete="off">
-      <button class="btn" id="loadseed" type="button">Load</button>
+    <div class="seed-area" id="seed-tools">
+      <div class="seed">
+        <span class="label">Seed</span><code id="seedview"></code>
+        <button class="btn sm" id="copyseed" type="button" aria-label="Copy seed">Copy</button>
+      </div>
+      <div class="restore">
+        <label class="vh" for="seedin">Seed to restore</label>
+        <input class="field" id="seedin" type="text" placeholder="Paste a seed" spellcheck="false" autocomplete="off" aria-describedby="seed-error">
+        <button class="btn" id="loadseed" type="button">Load</button>
+      </div>
+      <p role="alert" id="seed-error" hidden></p>
     </div>
   </aside>
 
-  <section class="list" aria-labelledby="listhead">
+  <section class="list" id="fields" tabindex="-1" aria-labelledby="listhead">
     <div class="list-head">
-      <h2 id="listhead">Fill order</h2>
-      <p class="keys"><span><kbd>Enter</kbd> copy, then next</span><span><kbd>J</kbd><kbd>K</kbd> move</span><span><kbd>R</kbd> new value</span><span><kbd>E</kbd> edit</span></p>
+      <div class="head-text">
+        <h2 id="listhead">Profile fields</h2>
+        <p>Edit a sample value or copy it to your form. Use fictional data only.</p>
+      </div>
     </div>
+    <p class="keys"><span><kbd>Enter</kbd> Copy and advance</span><span><kbd>J</kbd><kbd>K</kbd> Move</span><span><kbd>R</kbd> New value</span><span><kbd>E</kbd> Edit</span></p>
     <div class="site">
-      <label for="site">Signing up at</label>
-      <input class="field" id="site" type="text" placeholder="https://example.com (optional)" spellcheck="false" autocomplete="off">
+      <label for="site">Site or project</label>
+      <input class="field" id="site" type="text" placeholder="Optional reference" spellcheck="false" autocomplete="off">
     </div>
     <div class="rows" id="rows">
-      <div class="cursor" id="cursor" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></div>
-      <div class="gh"><h3 class="label">Account</h3><button class="btn sm" type="button" data-section="account" aria-label="New account details">Reroll</button></div>
-      <dl id="account"></dl>
-      <div class="gh"><h3 class="label">Basics</h3><button class="btn sm" type="button" data-section="core" aria-label="New name, birthdate and gender">Reroll</button></div>
-      <dl id="core"></dl>
-      <div class="gh"><h3 class="label">Address</h3><button class="btn sm" type="button" data-section="address" aria-label="New address">Reroll</button></div>
-      <dl id="address"></dl>
-      <div class="gh"><h3 class="label">Profile</h3><button class="btn sm" type="button" data-section="profile" aria-label="New profile details">Reroll</button></div>
-      <dl id="profile"></dl>
-      <div class="gh"><h3 class="label">Extra fields</h3><button class="btn sm" id="addcustom" type="button" aria-label="Add a custom field">Add field</button></div>
-      <dl id="custom"></dl>
-      <p class="gh-hint" id="customhint">A field the site asks for that isn't above. Name it; the value is generated for you.</p>
-      <div class="gh"><h3 class="label">Security questions</h3><button class="btn sm" type="button" data-section="security" aria-label="New answers for all security questions">Reroll</button><button class="btn sm" id="addsec" type="button" aria-label="Add a security question">Add question</button></div>
-      <dl id="security"></dl>
-      <p class="gh-hint" id="sechint">Add one when a site asks. Type the site's question; the answer is generated for you.</p>
+      <div class="cursor" id="cursor" aria-hidden="true"></div>
+      <div class="gh"><h3 class="label">Account</h3><button class="btn sm" type="button" data-section="account" aria-label="Reroll account details"><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#rfs-i-refresh"/></svg>Reroll</button></div>
+      <div id="account"></div>
+      <div class="gh"><h3 class="label">Basics</h3><button class="btn sm" type="button" data-section="core" aria-label="Reroll name, birthdate and gender"><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#rfs-i-refresh"/></svg>Reroll</button></div>
+      <div id="core"></div>
+      <div class="gh"><h3 class="label">Address</h3><button class="btn sm" type="button" data-section="address" aria-label="Reroll address"><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#rfs-i-refresh"/></svg>Reroll</button></div>
+      <div id="address"></div>
+      <div class="gh"><h3 class="label">Profile</h3><button class="btn sm" type="button" data-section="profile" aria-label="Reroll profile details"><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#rfs-i-refresh"/></svg>Reroll</button></div>
+      <div id="profile"></div>
+      <div class="gh"><h3 class="label">Extra fields</h3><button class="btn sm" id="addcustom" type="button" aria-label="Add field">Add field</button></div>
+      <div id="custom"></div>
+      <p class="gh-hint" id="customhint">Add a label to include a custom sample value.</p>
+      <div class="gh"><h3 class="label">Security questions</h3><button class="btn sm" type="button" data-section="security" aria-label="Reroll answers for all security questions"><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#rfs-i-refresh"/></svg>Reroll</button><button class="btn sm" id="addsec" type="button" aria-label="Add question">Add question</button></div>
+      <div id="security"></div>
+      <p class="gh-hint" id="sechint">Add a question to include a fictional answer.</p>
     </div>
     <div class="gh"><h3 class="label"><label for="notes">Notes</label></h3></div>
     <div class="notes">
-      <textarea class="field" id="notes" placeholder="Anything else about this account: what it's for, quirks of the signup, recovery codes. Cleared when you make a new identity, included in every export."></textarea>
+      <textarea class="field" id="notes" placeholder="Add context for this example. Notes appear in every export. Keep private information out."></textarea>
     </div>
-    <div class="save">
-      <h3>Save it</h3>
-      <p>Everything above, with the site, notes and seed, ready for your password manager.</p>
+    <div class="save" id="export" tabindex="-1">
+      <h3>Export this profile</h3>
+      <p>Exports include all fields, the site, notes and seed. Save the avatar separately.</p>
       <div class="row">
-        <button class="btn" id="copytext" type="button">Copy as plain text</button>
-        <button class="btn" id="copymd" type="button">Copy as Markdown</button>
-        <button class="btn" id="copyjson" type="button">Copy as JSON</button>
-        <button class="btn" id="dltext" type="button">Download .txt</button>
-        <button class="btn" id="dlmd" type="button">Download .md</button>
+        <button class="btn" id="copytext" type="button">Copy text</button>
+        <button class="btn" id="copymd" type="button">Copy Markdown</button>
+        <button class="btn" id="copyjson" type="button">Copy JSON</button>
+        <button class="btn" id="dltext" type="button">Save .txt</button>
+        <button class="btn" id="dlmd" type="button">Save .md</button>
       </div>
     </div>
   </section>
 </main>
 
-<section class="more" aria-labelledby="rulehead">
-  <h2 id="rulehead">Rules</h2>
+<section class="more" id="rules" tabindex="-1" aria-labelledby="rulehead">
+  <div class="kicker">Settings</div>
+  <h2 id="rulehead">Profile settings</h2>
+  <p class="section-lead">Changes update the affected fields immediately. This browser remembers your choices.</p>
   <div class="panes three">
     <div class="pane" id="rules-handle">
       <h3>Usernames and email handles</h3>
-      <div class="rng"><label for="unlen">Max length</label><output id="unlenv">20</output><input id="unlen" type="range" min="6" max="30" value="20"></div>
+      <div class="rng"><label for="unlen">Max length</label><output id="unlenv">20</output><input id="unlen" class="rfs-fader" type="range" min="6" max="30" value="20"></div>
       <div class="chk">
-        <label><input type="checkbox" id="unSep" checked> Allow . and _ separators</label>
-        <label><input type="checkbox" id="unDigits" checked> Allow digits</label>
+        <label><input class="rfs-check" type="checkbox" id="unSep" checked> Allow . and _ separators</label>
+        <label><input class="rfs-check" type="checkbox" id="unDigits" checked> Allow digits</label>
       </div>
     </div>
     <div class="pane" id="rules-password">
       <h3>Passwords</h3>
-      <div class="chk" role="radiogroup" aria-label="Password type">
-        <label><input type="radio" name="pwmode" id="pwModePhrase" value="phrase" checked> Passphrase</label>
-        <label><input type="radio" name="pwmode" id="pwModeChars" value="chars"> Random characters</label>
+      <div class="chk rfs-radio-group" data-rfs-radio-jump="reticle" role="radiogroup" aria-label="Password type">
+        <label><input class="rfs-radio" type="radio" name="pwmode" id="pwModePhrase" value="phrase" checked> Passphrase</label>
+        <label><input class="rfs-radio" type="radio" name="pwmode" id="pwModeChars" value="chars"> Random characters</label>
       </div>
       <div id="phraseOpts">
-        <div class="rng"><label for="pwwords">Words</label><output id="pwwordsv">4</output><input id="pwwords" type="range" min="3" max="8" value="4"></div>
+        <div class="rng"><label for="pwwords">Words</label><output id="pwwordsv">4</output><input id="pwwords" class="rfs-fader" type="range" min="3" max="8" value="4"></div>
         <div class="chk">
           <label>Separator <span class="sel"><select id="pwsep"><option value="-">-</option><option value=".">.</option><option value="_">_</option><option value=" ">space</option><option value="">none</option></select></span></label>
-          <label><input type="checkbox" id="pwCap" checked> Capitalize words</label>
-          <label><input type="checkbox" id="pwNum" checked> Add a number</label>
+          <label><input class="rfs-check" type="checkbox" id="pwCap" checked> Capitalize words</label>
+          <label><input class="rfs-check" type="checkbox" id="pwNum" checked> Add a number</label>
         </div>
       </div>
       <div id="charOpts" hidden>
-        <div class="rng"><label for="pwlen">Length</label><output id="pwlenv">20</output><input id="pwlen" type="range" min="8" max="64" value="20"></div>
+        <div class="rng"><label for="pwlen">Length</label><output id="pwlenv">20</output><input id="pwlen" class="rfs-fader" type="range" min="8" max="64" value="20"></div>
         <div class="chk">
-          <label><input type="checkbox" id="pwUpper" checked> Uppercase</label>
-          <label><input type="checkbox" id="pwLower" checked> Lowercase</label>
-          <label><input type="checkbox" id="pwDigits" checked> Digits</label>
-          <label><input type="checkbox" id="pwSymbols" checked> Symbols</label>
-          <label><input type="checkbox" id="pwAmbig" checked> Avoid look-alikes (0 O l 1 I)</label>
+          <label><input class="rfs-check" type="checkbox" id="pwUpper" checked> Uppercase</label>
+          <label><input class="rfs-check" type="checkbox" id="pwLower" checked> Lowercase</label>
+          <label><input class="rfs-check" type="checkbox" id="pwDigits" checked> Digits</label>
+          <label><input class="rfs-check" type="checkbox" id="pwSymbols" checked> Symbols</label>
+          <label><input class="rfs-check" type="checkbox" id="pwAmbig" checked> Avoid look-alikes (0 O l 1 I)</label>
         </div>
       </div>
     </div>
     <div class="pane" id="rules-avatar">
       <h3>Avatars</h3>
-      <div class="rng"><label for="kitrate">Character kits</label><output id="kitratev">45%</output><input id="kitrate" type="range" min="0" max="100" value="45"></div>
-      <p class="note">How often a Pixel avatar wears a character kit instead of being a civilian, and how often a Duck belongs to a themed collection instead of being plain.</p>
+      <div class="rng"><label for="kitrate">Character kits</label><output id="kitratev">45%</output><input id="kitrate" class="rfs-fader" type="range" min="0" max="100" value="45"></div>
+      <p class="note">Choose how often Pixel and Duck avatars wear a themed outfit.</p>
       <label class="sublabel">Photo source
         <span class="sel"><select id="src">
           <option value="tpdne">thispersondoesnotexist.com</option>
-          <option value="url">Other image URL that returns a random face</option>
+          <option value="url">Custom image URL</option>
         </select></span>
       </label>
       <label class="sublabel">Image URL
         <input class="field" id="url" type="url" placeholder="https://example.com/random-face.jpg" spellcheck="false">
       </label>
-      <p class="note">Photo and the Illustrated styles are the only parts that use the network. Photo adds a random timestamp to each request so the browser never reuses a face; if the image fails to load, the illustrated avatar is shown instead. Faces from thispersondoesnotexist carry a small watermark in the bottom-right corner; crop it before uploading. The Illustrated styles are drawn in your browser by <a href="https://www.dicebear.com">DiceBear</a>, loaded from a CDN only when you pick one; only its CC0 styles are offered, so no credit is needed. Every other style is drawn in this page and works offline.</p>
+      <p class="note">Illustrations work offline. Choosing Photo shares your network address with the image provider.</p>
     </div>
   </div>
-  <div class="panes two">
+  <div class="panes two" id="history" tabindex="-1">
     <div class="pane">
       <h3>Recent identities</h3>
       <p class="note">The last ten identities you replaced, newest created first. Restoring one brings it back with its notes and site; the one you were on takes its place in the list.</p>
@@ -642,15 +277,19 @@ try {
     </div>
     <div class="pane">
       <h3>Stored on this device</h3>
-      <p class="note">Settings, the current identity, the last ten identities for Undo, and the list of names and handles already used. Nothing leaves your browser.</p>
-      <div class="row"><button class="btn danger" id="reset" type="button">Reset everything</button></div>
+      <p class="note">This browser keeps your settings, profile, ten recent identities and a list of used names and handles. Anyone with access to this browser profile can see them.</p>
+      <div class="row"><button class="btn danger" id="reset" type="button">Reset Identity Gen</button></div>
     </div>
   </div>
 </section>
 
 <footer>
-  <span class="ver" id="ver"></span>
-  <p>Click any value to edit it. Generated in your browser; nothing is sent. The page keeps your settings, the current identity (so a refresh doesn't lose it), the last 10 identities for Undo, and a list of names already used, all in this browser only. <a href="https://github.com/Real-Fruit-Snacks/identity-gen">Source</a></p>
+  <span>Identity Gen <span class="ver" id="ver"></span> · Real-Fruit-Snacks</span>
+  <nav aria-label="Resources">
+    <a href="download/index.html" download="identity-gen.html" id="offline"><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#rfs-i-download"/></svg> Save offline HTML</a>
+    <a href="https://github.com/Real-Fruit-Snacks/identity-gen/blob/main/docs/USAGE.md">Guide</a>
+    <a href="https://github.com/Real-Fruit-Snacks/identity-gen">GitHub</a>
+  </nav>
 </footer>
 </div>
 
@@ -658,25 +297,38 @@ try {
 <div id="rfs-toast" class="rfs-toast" popover="manual" role="status" aria-live="polite"></div>
 
 <div class="update" id="update" role="status">
-  <span>A new version of identity-gen is ready.</span>
+  <span>A new version of Identity Gen is ready.</span>
   <button class="btn sm" id="reloadbtn" type="button">Reload</button>
   <button class="btn sm" id="laterbtn" type="button">Later</button>
 </div>
 
 <dialog id="confirm" class="rfs-dialog is-destructive" aria-labelledby="confirm-title">
   <form method="dialog">
-    <h2 id="confirm-title">Reset everything?</h2>
-    <p>This clears your settings, the current identity, the Undo history and the used-names memory from this browser. It can't be undone.</p>
+    <h2 id="confirm-title">Reset Identity Gen?</h2>
+    <p>This removes your profile, recent identities, used names and settings from this browser. You can’t undo this. The shared theme stays in place.</p>
     <div class="row">
       <button class="btn" value="cancel" type="submit" autofocus>Cancel</button>
-      <button class="btn danger solid" value="ok" type="submit">Reset</button>
+      <button class="btn danger solid rfs-btn-fault" value="ok" type="submit">Reset</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="remove-row" class="rfs-dialog is-destructive" aria-labelledby="remove-title" aria-describedby="remove-description">
+  <form method="dialog">
+    <h2 id="remove-title">Remove this field?</h2>
+    <p id="remove-description"></p>
+    <div class="row">
+      <button class="btn" value="cancel" type="submit" autofocus>Cancel</button>
+      <button class="btn danger solid rfs-btn-fault" value="ok" type="submit">Remove</button>
     </div>
   </form>
 </dialog>
 
+<script src="assets/illustrations.js"></script>
 <script>
 (() => {
-  const VERSION = "1.13.0";
+  const VERSION = "1.14.0";
+  const offline = document.getElementById("offline");
+  if (offline && location.protocol === "file:") offline.hidden = true;
   // ---------- data ----------
   const first = ["Aaron", "Abigail", "Adam", "Adrian", "Aiden", "Aisha", "Alan", "Alejandro", "Alex", "Alice", "Alicia", "Alina", "Alma", "Amara", "Amelia", "Amir", "Amy", "Ana", "Anders", "Andrea", "Andrew", "Angela", "Anika", "Anna", "Anthony", "Anya", "April", "Arjun", "Arlo", "Asha", "Ashley", "Astrid", "Aubrey", "Audrey", "August", "Aurora", "Ava", "Axel", "Beatriz", "Ben", "Benjamin", "Bianca", "Blake", "Brenda", "Brian", "Bridget", "Brooke", "Caleb", "Callum", "Camila", "Cara", "Carla", "Carlos", "Carmen", "Caroline", "Casey", "Cassandra", "Cecilia", "Celeste", "Charlotte", "Chloe", "Chris", "Christina", "Claire", "Clara", "Cole", "Colin", "Connor", "Cora", "Corey", "Dana", "Daniel", "Daniela", "Dario", "Darius", "David", "Dean", "Deborah", "Declan", "Delia", "Derek", "Desmond", "Dev", "Diana", "Diego", "Dominic", "Dylan", "Edgar", "Edith", "Eleanor", "Elena", "Eli", "Elias", "Elin", "Elise", "Ella", "Ellie", "Elliot", "Emil", "Emily", "Emma", "Eric", "Erin", "Esme", "Esther", "Ethan", "Eva", "Evan", "Evelyn", "Ezra", "Fabian", "Farah", "Felix", "Fiona", "Flora", "Frances", "Frank", "Freya", "Gabe", "Gabriel", "Gemma", "George", "Gia", "Gideon", "Grace", "Greta", "Gwen", "Hana", "Hannah", "Harper", "Harriet", "Harvey", "Hazel", "Heidi", "Helen", "Henry", "Hugo", "Ian", "Ida", "Idris", "Imani", "Ingrid", "Irene", "Iris", "Isaac", "Isabel", "Isla", "Ivan", "Ivy", "Jack", "Jacob", "Jade", "James", "Jamie", "Jane", "Jasmine", "Jason", "Jasper", "Jenna", "Jesse", "Joanna", "Joel", "Jonah", "Jordan", "Joseph", "Josie", "Juan", "Judith", "Julia", "Julian", "Jun", "June", "Kai", "Karen", "Karl", "Kate", "Katya", "Keith", "Kelly", "Kenji", "Kevin", "Kira", "Kyle", "Laila", "Lara", "Laura", "Lauren", "Leah", "Leo", "Leon", "Lena", "Lewis", "Liam", "Lila", "Lily", "Lior", "Lisa", "Logan", "Lorenzo", "Louis", "Luca", "Lucas", "Lucy", "Luis", "Luna", "Lydia", "Maeve", "Maggie", "Malik", "Marcus", "Margaret", "Maria", "Marina", "Mario", "Mark", "Martin", "Mason", "Mateo", "Matthew", "Maya", "Megan", "Melissa", "Mia", "Micah", "Michael", "Miguel", "Mika", "Miles", "Milo", "Mira", "Miriam", "Mohammed", "Molly", "Monica", "Morgan", "Nadia", "Naomi", "Natalie", "Nathan", "Nell", "Nico", "Nicole", "Nina", "Noah", "Noor", "Nora", "Oliver", "Olivia", "Omar", "Oscar", "Otis", "Owen", "Paige", "Patrick", "Paul", "Paz", "Pedro", "Penelope", "Peter", "Philip", "Phoebe", "Piper", "Priya", "Quinn", "Rachel", "Rafael", "Ralph", "Ray", "Rebecca", "Remy", "Renee", "Rhea", "Riley", "Robert", "Robin", "Rosa", "Rose", "Rowan", "Ruby", "Rufus", "Ruth", "Ryan", "Sadie", "Sam", "Samira", "Samuel", "Sana", "Sara", "Sasha", "Scott", "Sean", "Selin", "Seth", "Sienna", "Silas", "Simon", "Sofia", "Sophie", "Stella", "Stephen", "Susan", "Tara", "Tessa", "Theo", "Thomas", "Tobias", "Tomas", "Tony", "Tyler", "Uma", "Valentina", "Vera", "Victor", "Vincent", "Violet", "Vivian", "Wade", "Walter", "Wendy", "Wesley", "Will", "William", "Willow", "Wren", "Xavier", "Yara", "Yasmin", "Yusuf", "Zach", "Zara", "Zoe", "Zoey"];
   const last = ["Abbott", "Adler", "Ahmed", "Alvarez", "Amari", "Anand", "Andersen", "Archer", "Armstrong", "Arnold", "Ashford", "Atkins", "Bailey", "Bakker", "Baldwin", "Banks", "Barker", "Barnes", "Barrett", "Bauer", "Baxter", "Beck", "Bell", "Bennett", "Berg", "Bishop", "Blackwood", "Blake", "Boone", "Bowen", "Boyd", "Bradley", "Brandt", "Brennan", "Briggs", "Brooks", "Bryant", "Burke", "Burns", "Byrne", "Calder", "Cameron", "Campbell", "Carlson", "Carr", "Carter", "Castro", "Chambers", "Chan", "Chandler", "Chapman", "Chen", "Clarke", "Cohen", "Cole", "Coleman", "Collins", "Conway", "Cooper", "Costa", "Cox", "Craig", "Cross", "Cruz", "Cunningham", "Dahl", "Dalton", "Daniels", "Davies", "Dawson", "Dean", "Delgado", "Diaz", "Dixon", "Doyle", "Duffy", "Duncan", "Duran", "Eaton", "Elliott", "Ellis", "Emerson", "Espinoza", "Evans", "Farrell", "Farrow", "Ferguson", "Fernandez", "Ferreira", "Fischer", "Fisher", "Fitzgerald", "Fleming", "Fletcher", "Flores", "Foley", "Ford", "Foster", "Fox", "Francis", "Franklin", "Frost", "Gale", "Gallagher", "Garcia", "Gardner", "Garrett", "Gibson", "Gilbert", "Gomez", "Gonzalez", "Gordon", "Graham", "Grant", "Gray", "Greene", "Griffin", "Gupta", "Haas", "Hale", "Hall", "Hamilton", "Hansen", "Hardy", "Harper", "Harris", "Hart", "Hawkins", "Hayes", "Henderson", "Hernandez", "Higgins", "Hill", "Hoffman", "Holland", "Holloway", "Holmes", "Hopkins", "Howard", "Hudson", "Hughes", "Hunt", "Hunter", "Ibarra", "Ingram", "Ito", "Jackson", "Jansen", "Jenkins", "Jennings", "Jensen", "Johansson", "Jordan", "Joyce", "Kade", "Kane", "Kaur", "Keller", "Kelly", "Kennedy", "Khan", "Kim", "Klein", "Knight", "Kowalski", "Kramer", "Lambert", "Lane", "Lang", "Larsen", "Lawson", "Lee", "Leonard", "Lima", "Lindqvist", "Little", "Lloyd", "Long", "Lopez", "Lowe", "Lund", "Lynch", "Mack", "Maddox", "Malone", "Marsh", "Marshall", "Martin", "Mason", "Matthews", "Maxwell", "May", "McCarthy", "McDonald", "Mehta", "Mendoza", "Meyer", "Miller", "Mills", "Mitchell", "Molina", "Monroe", "Moore", "Mora", "Moreau", "Morgan", "Morris", "Moss", "Murphy", "Murray", "Nair", "Nakamura", "Nash", "Nelson", "Newman", "Nguyen", "Nichols", "Nolan", "Novak", "O'Brien", "O'Connor", "Okafor", "Oliver", "Olsen", "Ortiz", "Osborne", "Owens", "Page", "Palmer", "Park", "Parker", "Patel", "Patterson", "Payne", "Pearson", "Perez", "Perry", "Petrov", "Phillips", "Pierce", "Porter", "Powell", "Price", "Quinn", "Quist", "Ramirez", "Ramos", "Ray", "Reed", "Reyes", "Reynolds", "Rhodes", "Richards", "Riley", "Rivera", "Roberts", "Robinson", "Rogers", "Romero", "Rose", "Ross", "Roth", "Rowe", "Russell", "Ryan", "Sanders", "Santos", "Sato", "Schmidt", "Schneider", "Scott", "Sharma", "Shaw", "Shepherd", "Silva", "Simmons", "Simpson", "Singh", "Sloan", "Smith", "Snyder", "Solis", "Spencer", "Stanley", "Steele", "Stevens", "Stewart", "Stone", "Sullivan", "Sutton", "Tan", "Tanaka", "Taylor", "Thompson", "Thornton", "Torres", "Tucker", "Turner", "Vance", "Varga", "Vargas", "Vaughn", "Vega", "Vogel", "Wagner", "Walker", "Wallace", "Walsh", "Ward", "Warner", "Watson", "Weaver", "Webb", "Weber", "Wells", "West", "Wheeler", "Whitaker", "White", "Wilkins", "Williams", "Wilson", "Wolfe", "Wong", "Wood", "Wright", "Yamada", "Yang", "Yates", "Young", "Zhou", "Zimmerman"];
@@ -734,6 +386,17 @@ try {
   const shuffle = (a, r) => { const c = [...a]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
 
   const styles = {
+    badge(r, p, text) {
+      const accent = ["#ff9254", "#ffc247", "#74b8e8", "#f06e2b"][Math.floor(r() * 4)];
+      const rise = 36 + Math.round(42 * r());
+      const slant = 48 + Math.round(56 * r());
+      return `<rect width="256" height="256" fill="#0b192a"/>
+        <path fill="#1f547a" d="M0 0h256v${rise}L0 ${rise + slant}Z"/>
+        <path fill="#74b8e8" d="M0 0h${slant + 72}L0 ${rise}Z"/>
+        <path fill="${accent}" d="M256 256H0l256-${rise}Z"/>
+        <path fill="#050507" stroke="#0b192a" stroke-width="7" d="M128 22 222 75v106l-94 53-94-53V75Z"/>
+        <text x="128" y="161" fill="#f5f7f9" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="91">${text || "?"}</text>`;
+    },
     marble(r, p) {
       const [a, b, c, d] = p, freq = (0.004 + r() * 0.006).toFixed(4), sd = Math.floor(r() * 1000);
       return `<defs>
@@ -1548,7 +1211,7 @@ try {
   const answer = () => cap(pick(adjectives)) + " " + cap(pick(nouns)) + " " + (10 + rnd(90));
 
   // ---------- identity ----------
-  const ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg>';
+  const ICON = '<svg class="ico" width="18" height="18" aria-hidden="true"><use href="#rfs-i-refresh"/></svg>';
   const gen = {
     firstName: id => { id.firstName = pick(first); derive(id); },
     lastName:  id => { id.lastName = pick(last); derive(id); },
@@ -1632,9 +1295,9 @@ try {
     return id;
   }
   function securityOne(id, i) { id.security[i].answer = answer(); }
-  function addCustom() { current.custom.push({ label: "", value: answer() }); renderFields(); const dt = $("custom").querySelectorAll("dt"); dt[dt.length - 1].focus(); }
+  function addCustom() { current.custom.push({ label: "", value: answer() }); renderFields(); const dt = $("custom").querySelectorAll(".field-name"); dt[dt.length - 1].focus(); }
   function addSecurity() { current.security.push({ question: "", answer: answer() }); renderFields(); focusQuestion(current.security.length - 1); }
-  function focusQuestion(i) { const dt = $("security").querySelectorAll("dt")[i]; if (dt) dt.focus(); }
+  function focusQuestion(i) { const dt = $("security").querySelectorAll(".field-name")[i]; if (dt) dt.focus(); }
   const sectionKeys = {
     account: ["username","displayName","emailLocalPart","password","pin","phone"],
     core: ["fullName","birthdate","gender"],
@@ -1658,7 +1321,7 @@ try {
   const photo = $("photo"), srcSel = $("src"), urlIn = $("url"), astyle = $("astyle");
   const TPDNE = "https://thispersondoesnotexist.com/random-person.jpeg";
   let current = null, style = "local", seed = "";
-  let themeMode = "dark";
+  let themeMode = "dark", themeChanging = false;
   function applyTheme(next, persist = false) {
     if (next === "light" || next === "dark") {
       themeMode = next;
@@ -1674,28 +1337,29 @@ try {
     if (persist) {
       try {
         localStorage.setItem("rfs-theme", themeMode);
-        localStorage.setItem("color-scheme", themeMode);
-        localStorage.setItem("theme", themeMode);
       } catch (_) {}
     }
     const btn = $("themebtn");
-    btn.innerHTML = `<span class="lux-dot" aria-hidden="true"></span><span class="lux-code">${isLight ? "LX 512" : "LX 263"}</span><span class="lux-mode">${isLight ? " LIGHT" : " DARK"}</span>`;
-    btn.setAttribute("aria-pressed", String(isLight));
+    btn.innerHTML = isLight ? '<svg class="ico" width="18" height="18" aria-hidden="true"><use href="#rfs-i-moon"/></svg>' : '<svg class="ico" width="18" height="18" aria-hidden="true"><use href="#rfs-i-sun"/></svg>';
+    btn.title = isLight ? "Switch to dark mode" : "Switch to light mode";
+    btn.setAttribute("aria-label", btn.title);
     const cs = document.querySelector('meta[name="color-scheme"]'); if (cs) cs.content = isLight ? "light" : "dark";
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue("--rfs-bg").trim();
   }
   $("themebtn").addEventListener("click", ev => {
+    if (themeChanging) return;
     const next = themeMode === "light" ? "dark" : "light";
     const swap = () => { applyTheme(next, true); saveSettings(); };
     if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return swap();
     const r = ev.currentTarget.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
     const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     const vt = document.startViewTransition(swap);
+    themeChanging = true;
     const animated = vt.ready.then(() => {
       document.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
         { duration: 520, easing: "cubic-bezier(0.16, 1, 0.3, 1)", pseudoElement: "::view-transition-new(root)" });
     });
-    Promise.allSettled([animated, vt.updateCallbackDone, vt.finished]);
+    Promise.allSettled([animated, vt.updateCallbackDone, vt.finished]).then(() => { themeChanging = false; });
   });
   addEventListener("storage", e => {
     if (e.key === "rfs-theme" || e.key === "color-scheme" || e.key === "theme" || e.key === null) {
@@ -1703,24 +1367,16 @@ try {
     }
   });
   applyTheme();
-  let dice = null, diceFailed = false;
+  const dice = window.identityArt;
   const DICE = { lorelei: 1, notionists: 1, openPeeps: 1 };
-  async function loadDice() {
-    if (dice || diceFailed) return dice;
-    try {
-      const [core, coll] = await Promise.all([
-        import("https://cdn.jsdelivr.net/npm/@dicebear/core@9/+esm"),
-        import("https://cdn.jsdelivr.net/npm/@dicebear/collection@9/+esm"),
-      ]);
-      dice = { core, coll };
-    } catch (_) { diceFailed = true; }
-    return dice;
-  }
-
   try {
-    style = localStorage.getItem("photoStyle") || "local";
-    astyle.value = localStorage.getItem("avatarStyle") || "initials";
+    // A remote photo is an explicit choice on this visit.
+    style = "local";
+    astyle.value = localStorage.getItem("avatarStyle") || (localStorage.getItem("currentIdentity") ? "initials" : "badge");
     if (!astyle.value) astyle.value = "initials";
+    // Remember the initial style as well as an explicit choice. Profiles created
+    // before Monogram keep their previous Initials selection.
+    localStorage.setItem("avatarStyle", astyle.value);
     srcSel.value = localStorage.getItem("photoSource") || "tpdne";
     urlIn.value = localStorage.getItem("photoUrl") || "";
     const un = JSON.parse(localStorage.getItem("unSettings") || "null");
@@ -1738,7 +1394,6 @@ try {
   syncPwMode(); $("kitratev").textContent = kitEl.value + "%";
   function saveSettings() {
     try {
-      localStorage.setItem("photoStyle", style);
       localStorage.setItem("avatarStyle", astyle.value);
       localStorage.setItem("photoSource", srcSel.value);
       localStorage.setItem("photoUrl", urlIn.value.trim());
@@ -1746,12 +1401,18 @@ try {
       localStorage.setItem("unSettings", JSON.stringify(unSettings()));
       localStorage.setItem("kitRate", kitEl.value);
       localStorage.setItem("rfs-theme", themeMode);
-      localStorage.setItem("color-scheme", themeMode);
-      localStorage.setItem("theme", themeMode);
     } catch (_) {}
   }
-  srcSel.addEventListener("change", () => { saveSettings(); renderPhoto(); });
-  urlIn.addEventListener("change", () => { saveSettings(); renderPhoto(); });
+  function syncSource() {
+    urlIn.closest("label").hidden = srcSel.value !== "url";
+  }
+  syncSource();
+  srcSel.addEventListener("change", () => {
+    syncSource();
+    saveSettings();
+    if (style === "real") renderPhoto();
+  });
+  urlIn.addEventListener("change", () => { saveSettings(); if (style === "real") renderPhoto(); });
   astyle.addEventListener("change", () => { saveSettings(); renderPhoto(false); });
   Object.values(unEls).forEach(el => el.addEventListener("input", () => {
     $("unlenv").textContent = unEls.len.value; saveSettings();
@@ -1764,7 +1425,16 @@ try {
       const choice = dlg.returnValue;
       dlg.returnValue = "";
       if (choice !== "ok") return;
-      try { localStorage.clear(); } catch (_) {}
+      try {
+        // Other RFS apps may use this Pages origin. Leave their storage and the shared theme alone.
+        for (const key of ["avatarStyle", "currentIdentity", "identityHistory", "kitRate",
+          "photoSource", "photoStyle", "photoUrl", "pwSettings", "unSettings", "usedValues"]) {
+          localStorage.removeItem(key);
+        }
+      } catch (_) {
+        showToast("fail", "[x]", "Couldn’t clear this profile. Check your browser’s storage settings.");
+        return;
+      }
       location.reload();
     }, { once: true });
     dlg.showModal();
@@ -1794,10 +1464,10 @@ try {
     t.innerHTML = avatarSVG(styles[astyle.value] ? astyle.value : "initials", seed, initials).trim();
     return t.content.firstChild;
   }
-  async function renderIllustrated() {
+  function renderIllustrated() {
     if (DICE[astyle.value]) {
       const token = seed, want = astyle.value;
-      const d = await loadDice();
+      const d = dice;
       if (token !== seed || astyle.value !== want) return;
       if (d && d.coll[want]) {
         const svgText = d.core.createAvatar(d.coll[want], { seed, size: 512, backgroundColor: ["b6e3f4","c0aede","d1d4f9","ffd5dc","ffdfbf","d8f3dc"] }).toString();
@@ -1807,7 +1477,7 @@ try {
         node.setAttribute("role", "img"); node.setAttribute("aria-label", "Illustrated avatar");
         photo.prepend(node); syncImgTools(); return;
       }
-      $("imghint").textContent = "Illustrated styles need an internet connection; showing Initials instead.";
+      $("imghint").textContent = "The illustration couldn’t load. Showing initials.";
       $("imghint").hidden = false;
     }
     const name = styles[astyle.value] ? astyle.value : "initials";
@@ -1821,12 +1491,24 @@ try {
   function renderPhoto(reseed = true) {
     if (reseed) { seed = hex(8); showSeed(); autosave(); }
     const url = srcSel.value === "tpdne" ? TPDNE : urlIn.value.trim();
+    if (style === "real" && !/^https?:\/\//i.test(url)) {
+      style = "local";
+      syncSeg();
+      showToast("warn", "[!]", "Choose a photo source in Settings first.");
+    }
     if (style === "real" && url) {
       photo.querySelectorAll("img, svg").forEach(n => n.remove());
       const img = new Image();
       img.alt = "Generated face"; img.referrerPolicy = "no-referrer";
       img.src = url + (url.includes("?") ? "&" : "?") + "t=" + Date.now() + rnd(1e6);
-      img.onerror = () => { img.remove(); renderIllustrated(); };
+      img.onerror = () => {
+        if (!img.isConnected) return;
+        img.remove();
+        style = "local";
+        syncSeg();
+        renderIllustrated();
+        showToast("warn", "[!]", "Photo unavailable. Showing the illustration.");
+      };
       photo.prepend(img); syncImgTools();
     } else {
       renderIllustrated();
@@ -1844,23 +1526,23 @@ try {
         URL.revokeObjectURL(url);
         c.toBlob(b => b ? resolve(b) : reject(new Error("render failed")), "image/png");
       };
-      img.onerror = () => reject(new Error("render failed"));
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("render failed")); };
       img.src = url;
     });
   }
   $("saveimg").addEventListener("click", async e => {
     try { download(await avatarBlob(), (current ? current.username : "avatar") + ".png"); flash(e.target, "Saved"); }
-    catch (_) { e.target.textContent = "Save failed"; }
+    catch (_) { showToast("fail", "[x]", "Couldn’t save the avatar. Try a different illustration."); }
   });
   $("copyimg").addEventListener("click", async e => {
-    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": await avatarBlob() })]); flash(e.target, "ok · copied"); }
-    catch (_) { e.target.textContent = "Copy not supported here"; }
+    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": await avatarBlob() })]); flash(e.target, "Copied"); }
+    catch (_) { showToast("fail", "[x]", "This browser can’t copy the avatar. Use Save PNG."); }
   });
 
   // ---------- rows ----------
   // The fill list: every field in the order sign-up forms ask for it. One row is marked next; Enter copies it and
   // moves on. A row counts as copied while its value is still the one that was copied.
-  const ICON_X = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>';
+  const ICON_X = '<svg class="ico" width="18" height="18" aria-hidden="true"><use href="#rfs-i-trash"/></svg>';
   const RULES = { username: "rules-handle", emailLocalPart: "rules-handle", password: "rules-password" };
   const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   let walk = [], cursorAt = 0, copied = new Map();
@@ -1873,16 +1555,25 @@ try {
     const listRow = opts.sec !== undefined ? current.security[opts.sec] : opts.cus !== undefined ? current.custom[opts.cus] : null;
     const wrap = document.createElement("div"); wrap.className = "r";
     const n = document.createElement("span"); n.className = "n"; n.setAttribute("aria-hidden", "true");
-    const dt = document.createElement("dt"); dt.textContent = label;
+    const dt = document.createElement("div"); dt.className = "field-name"; dt.textContent = label;
     if (listRow) {
+      dt.setAttribute("aria-label", opts.sec !== undefined ? "Question" : "Field name");
       editable(dt); dt.title = "Click to edit";
       dt.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); dt.blur(); } });
-      dt.addEventListener("blur", () => { listRow[opts.sec !== undefined ? "question" : "label"] = dt.textContent.trim(); autosave(); });
+      dt.addEventListener("blur", () => {
+        listRow[opts.sec !== undefined ? "question" : "label"] = dt.textContent.trim();
+        const fieldName = dt.textContent.trim() || (opts.sec !== undefined ? "Answer" : "Custom field");
+        dd.setAttribute("aria-label", fieldName + " value");
+        entry.name = fieldName.toLowerCase();
+        rb.setAttribute("aria-label", "New " + entry.name);
+        btn.setAttribute("aria-label", btn.textContent + " " + entry.name);
+        autosave();
+      });
     }
-    const dd = document.createElement("dd"); dd.textContent = value;
+    const dd = document.createElement("div"); dd.className = "field-value"; dd.textContent = value; dd.setAttribute("aria-label", (label || (opts.sec !== undefined ? "Answer" : "Custom field")) + " value");
     editable(dd); dd.title = "Click to edit";
     if (opts.suffix) dd.insertAdjacentHTML("beforeend", `<small contenteditable="false">${opts.suffix}</small>`);
-    dd.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); dd.blur(); } if (ev.key === "Escape") { dd.textContent = value; if (opts.suffix) dd.insertAdjacentHTML("beforeend", `<small contenteditable="false">${opts.suffix}</small>`); dd.blur(); } });
+    dd.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); dd.blur(); } if (ev.key === "Escape") { dd.textContent = value; dd.setAttribute("aria-label", (label || (opts.sec !== undefined ? "Answer" : "Custom field")) + " value"); if (opts.suffix) dd.insertAdjacentHTML("beforeend", `<small contenteditable="false">${opts.suffix}</small>`); dd.blur(); } });
     dd.addEventListener("blur", () => {
       const text = Array.from(dd.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join("").trim();
       if (text === value) return;
@@ -1919,8 +1610,26 @@ try {
     act.append(rb, kb, btn);
     if (listRow) {
       const x = document.createElement("button");
-      x.className = "ic"; x.type = "button"; x.innerHTML = ICON_X; x.setAttribute("aria-label", "Remove this row"); x.title = "Remove";
-      x.addEventListener("click", () => { (opts.sec !== undefined ? current.security : current.custom).splice(opts.sec ?? opts.cus, 1); copied.clear(); renderFields(); });
+      x.className = "ic remove"; x.type = "button"; x.innerHTML = ICON_X; x.setAttribute("aria-label", "Remove this row"); x.title = "Remove";
+      x.addEventListener("click", () => {
+        const dialog = $("remove-row"), question = opts.sec !== undefined;
+        const list = question ? current.security : current.custom;
+        const name = dt.textContent.trim() || (question ? "Untitled question" : "Untitled field");
+        $("remove-title").textContent = question ? "Remove this question?" : "Remove this field?";
+        $("remove-description").textContent = `“${name}” and its ${question ? "answer" : "value"} will be removed from this profile. You can’t undo this.`;
+        dialog.returnValue = "";
+        dialog.addEventListener("close", () => {
+          if (dialog.returnValue !== "ok") { x.focus({ preventScroll: true }); return; }
+          const index = list.indexOf(listRow);
+          if (index < 0) return;
+          list.splice(index, 1);
+          copied.clear();
+          renderFields();
+          $(question ? "addsec" : "addcustom").focus({ preventScroll: true });
+          showToast("ok", "[ok]", question ? "Question removed" : "Field removed");
+        }, { once: true });
+        dialog.showModal();
+      });
       act.append(x);
     }
     // A mouse press on a row's button doesn't focus it: focus would mark the row as next, which shows its Enter hint
@@ -1971,7 +1680,7 @@ try {
     const done = isCopied(e);
     e.el.toggleAttribute("data-copied", done);
     e.btn.classList.remove("fail"); e.btn.classList.toggle("done", done);
-    e.btn.textContent = done ? "ok · copied" : "Copy";
+    e.btn.textContent = done ? "Copied" : "Copy";
     e.btn.setAttribute("aria-label", (done ? "Copied " : "Copy ") + e.name);
   }
   function paintMeter() {
@@ -2021,8 +1730,8 @@ try {
       say(`Copied ${e.name}.` + (next ? ` Next: ${next.name}.` : ""));
       if (next) moveCursor(i + 1);
     } catch (_) {
-      e.btn.textContent = "fail · select it"; e.btn.classList.add("fail");
-      showToast("fail", "[x]", `Couldn't copy ${e.name}`);
+      e.btn.textContent = "Retry"; e.btn.classList.add("fail");
+      showToast("fail", "[x]", `Select ${e.name} and copy it manually.`);
       say(`Couldn't copy ${e.name}. Select the value and copy it by hand.`);
       setTimeout(() => paintRow(e), 2400);
     }
@@ -2060,11 +1769,12 @@ try {
     }
     walk.forEach((e, k) => { e.n.textContent = String(k + 1).padStart(2, "0"); paintRow(e); });
     paintMeter(); placeCursor(false);
-    if (astyle.value === "initials" && style !== "real") renderPhoto(false);
+    if (["initials", "badge"].includes(astyle.value) && style !== "real") renderPhoto(false);
     autosave();
   }
   addEventListener("resize", () => placeCursor(false));
   if (document.fonts) document.fonts.ready.then(() => placeCursor(false));
+  if (window.ResizeObserver) new ResizeObserver(() => placeCursor(false)).observe($("rows"));
   function showSeed() { $("seedview").textContent = current ? `${current.seed}-${seed}` : ""; }
   function snapshot() { return { current, seed, site: $("site").value, notes: $("notes").value, at: Date.now() }; }
   function renderRecent() {
@@ -2083,7 +1793,7 @@ try {
         const at = history.findIndex(s => sameIdentity(s.current, snap.current));
         const picked = at < 0 ? snap : history.splice(at, 1)[0];
         if (current) keepCurrent();
-        saveHistory(); restore(picked);
+        saveHistory(); restore(picked); revealProfile();
       });
       li.append(who, when, btn); ul.append(li);
     });
@@ -2129,9 +1839,8 @@ try {
     showSeed();
   }
   $("site").addEventListener("input", () => { autosave(); paintMeter(); }); $("notes").addEventListener("input", autosave);
-  $("undo").addEventListener("click", ev => { undo(); if (ev.detail > 0) ev.currentTarget.blur(); });
+  $("undo").addEventListener("click", ev => { undo(); revealProfile(); if (ev.detail > 0) ev.currentTarget.blur(); });
   document.querySelectorAll("[data-section]").forEach(b => {
-    b.insertAdjacentHTML("afterbegin", ICON);
     b.addEventListener("click", () => {
       for (const k of sectionKeys[b.dataset.section]) gen[k](current);
       renderFields();
@@ -2170,15 +1879,27 @@ try {
   }
   const fileBase = () => (current.username || "identity").replace(/[^a-z0-9_-]/gi, "");
   async function copy(btn, text) {
-    try { await navigator.clipboard.writeText(text); flash(btn, "ok · copied"); showToast("ok", "[ok]", "Copied to clipboard"); }
-    catch (_) { btn.textContent = "Copy failed; select it by hand"; btn.classList.add("fail"); showToast("fail", "[x]", "Clipboard copy failed"); }
+    try { await navigator.clipboard.writeText(text); flash(btn, "Copied"); showToast("ok", "[ok]", "Copied to clipboard"); }
+    catch (_) { showToast("fail", "[x]", "Clipboard unavailable. Save a file or select the text to copy it."); }
   }
   function flash(btn, msg) {
-    const prev = btn.textContent; btn.textContent = msg; btn.classList.add("done");
-    setTimeout(() => { btn.textContent = prev; btn.classList.remove("done"); }, 1200);
+    const original = btn.dataset.label || btn.textContent;
+    btn.dataset.label = original;
+    clearTimeout(btn.restoreLabel);
+    btn.textContent = msg;
+    btn.classList.add("done");
+    btn.restoreLabel = setTimeout(() => {
+      btn.textContent = original;
+      btn.classList.remove("done");
+      delete btn.dataset.label;
+    }, 1200);
   }
 
-  $("new").addEventListener("click", ev => { render(); if (ev.detail > 0) ev.currentTarget.blur(); });
+  function revealProfile() {
+    $("page-scroll").scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" });
+    say("Profile ready. " + $("name").textContent);
+  }
+  $("new").addEventListener("click", ev => { render(); revealProfile(); if (ev.detail > 0) ev.currentTarget.blur(); });
   $("addsec").addEventListener("click", addSecurity);
   $("addcustom").addEventListener("click", addCustom);
   $("newphoto").addEventListener("click", () => renderPhoto());
@@ -2188,19 +1909,39 @@ try {
   $("dltext").addEventListener("click", () => download(new Blob([asText()], { type: "text/plain" }), fileBase() + ".txt"));
   $("dlmd").addEventListener("click", () => download(new Blob([asMarkdown()], { type: "text/markdown" }), fileBase() + ".md"));
   $("copyseed").addEventListener("click", e => copy(e.target, `${current.seed}-${seed}`));
+  function clearSeedError() {
+    $("seedin").removeAttribute("aria-invalid");
+    $("seed-error").hidden = true;
+  }
+  $("mobile-tools").addEventListener("click", event => {
+    const control = event.currentTarget;
+    control.setAttribute("aria-expanded", String(control.getAttribute("aria-expanded") !== "true"));
+  });
+  $("seedin").addEventListener("input", clearSeedError);
+  $("seedin").addEventListener("keydown", event => {
+    if (event.key === "Enter") { event.preventDefault(); $("loadseed").click(); }
+  });
   $("loadseed").addEventListener("click", e => {
     const m = $("seedin").value.trim().match(/^([0-9a-f]{16})-([0-9a-f]{16})$/i);
-    if (!m) { e.target.textContent = "Seed looks wrong"; showToast("fail", "[x]", "Seed format invalid"); setTimeout(() => e.target.textContent = "Load", 1500); return; }
+    if (!m) {
+      $("seedin").setAttribute("aria-invalid", "true");
+      $("seed-error").hidden = false;
+      $("seed-error").textContent = "Paste the full seed, including the hyphen between its two halves.";
+      $("seedin").focus();
+      return;
+    }
+    clearSeedError();
     render(m[1].toLowerCase(), m[2].toLowerCase()); $("seedin").value = ""; flash(e.target, "Loaded"); showToast("ok", "[ok]", "Seed restored");
   });
   document.addEventListener("keydown", ev => {
+    if (document.querySelector("dialog[open]")) return;
     const t = ev.target;
     if (ev.metaKey || ev.ctrlKey || ev.altKey || t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || $("confirm").open) return;
     const k = ev.key.toLowerCase();
     if (ev.key === "Enter") { if (ev.repeat || /^(BUTTON|A|SUMMARY)$/.test(t.tagName)) return; ev.preventDefault(); copyRow(cursorAt, true); return; }
-    if (k === "n") { ev.preventDefault(); render(); }
+    if (k === "n") { ev.preventDefault(); render(); revealProfile(); }
     if (k === "p") { ev.preventDefault(); renderPhoto(); }
-    if (k === "u") { ev.preventDefault(); undo(); }
+    if (k === "u" && history.length) { ev.preventDefault(); undo(); revealProfile(); }
     if (k === "j") { ev.preventDefault(); moveCursor(cursorAt + 1); }
     if (k === "k") { ev.preventDefault(); moveCursor(cursorAt - 1); }
     if (k === "r") { ev.preventDefault(); rerollRow(cursorAt, false); }
@@ -2209,8 +1950,9 @@ try {
 
   $("ver").textContent = "v" + VERSION;
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    const wasControlled = !!navigator.serviceWorker.controller;
     let refreshing = false;
-    navigator.serviceWorker.addEventListener("controllerchange", () => { if (refreshing) return; refreshing = true; location.reload(); });
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (refreshing || !wasControlled) return; refreshing = true; location.reload(); });
     navigator.serviceWorker.register("sw.js").then(reg => {
       const offer = (worker) => {
         $("update").classList.add("show");

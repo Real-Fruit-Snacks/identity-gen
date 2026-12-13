@@ -1,10 +1,10 @@
 name: Change request
-description: Something identity-gen should do differently
+description: Suggest a change to Identity Gen
 body:
   - type: textarea
     id: what
     attributes:
       label: What you want and why
-      description: The kind of signup form or field it would help with.
+      description: Describe the task and the result you want. Use fictional examples.
     validations:
       required: true

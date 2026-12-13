@@ -20,9 +20,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Stage the web app and offline download
+        run: python3 tools/build-pages.py
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: dist/pages
 
   deploy:
     needs: build
