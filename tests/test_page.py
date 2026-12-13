@@ -1,9 +1,10 @@
 """Browser checks for identity-gen. Run: pip install playwright && playwright install chromium && python tests/test_page.py"""
-import json, os, sys
+import json, re, sys
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-URL = "file://" + os.path.join(ROOT, "index.html")
+ROOT = Path(__file__).resolve().parents[1]
+URL = (ROOT / "index.html").as_uri()
 failures = []
 
 def check(name, ok):
@@ -44,15 +45,15 @@ with sync_playwright() as p:
     page.keyboard.press("Enter")
     check("security question added", page.locator("#security .field-name").count() == 1)
     page.click("#addcustom")
-    page.keyboard.type("Referral code")
+    page.keyboard.type("Referral code · café")
     page.keyboard.press("Enter")
     check("custom field added", page.locator("#custom .field-name").count() == 1)
 
     with page.expect_download() as d:
         page.click("#dltext")
-    text = open(d.value.path()).read()
+    text = Path(d.value.path()).read_text(encoding="utf-8")
     check("text export includes security question", "What was your first car?" in text)
-    check("text export includes custom field", "Referral code" in text)
+    check("text export preserves non-ASCII custom fields", "Referral code · café" in text)
     check("email handle has no trailing @", "@" not in [l for l in text.splitlines() if "Email handle" in l][0])
 
     styles = page.locator("#astyle option").evaluate_all("items => items.map(item => item.value)")
@@ -120,10 +121,12 @@ with sync_playwright() as p:
     page.locator("#custom .field-name").wait_for(state="detached")
     check("confirmed field removal", not page.locator("#custom .field-name").count())
 
-    import re
-    v_page = re.search(r'const VERSION = "([^"]+)"', open(os.path.join(ROOT, "index.html")).read()).group(1)
-    v_sw = re.search(r'const VERSION = "([^"]+)"', open(os.path.join(ROOT, "sw.js")).read()).group(1)
-    v_log = re.search(r"## ([0-9.]+)", open(os.path.join(ROOT, "CHANGELOG.md")).read()).group(1)
+    def read_text(name):
+        return (ROOT / name).read_text(encoding="utf-8")
+
+    v_page = re.search(r'const VERSION = "([^"]+)"', read_text("index.html")).group(1)
+    v_sw = re.search(r'const VERSION = "([^"]+)"', read_text("sw.js")).group(1)
+    v_log = re.search(r"## ([0-9.]+)", read_text("CHANGELOG.md")).group(1)
     check("version matches between page, service worker and changelog", v_page == v_sw == v_log)
     check("footer shows the version", page.text_content("#ver") == "v" + v_page)
 
@@ -217,11 +220,10 @@ with sync_playwright() as p:
 
     # Serve the complete Pages build, then disconnect before the first download.
     import runpy, tempfile, threading, time
-    from pathlib import Path
     from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
     stage = tempfile.TemporaryDirectory()
     public = Path(stage.name)
-    runpy.run_path(os.path.join(ROOT, "tools", "build-pages.py"))["build"](public)
+    runpy.run_path(str(ROOT / "tools" / "build-pages.py"))["build"](public)
     failing = {"page": False}
     class Site(SimpleHTTPRequestHandler):
         def __init__(self, *a, **k):
