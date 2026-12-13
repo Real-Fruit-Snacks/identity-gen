@@ -3,6 +3,7 @@ const CACHE_PREFIX = "identity-gen-";
 const CACHE = CACHE_PREFIX + "rfs3-" + VERSION;
 const ASSETS = [
   "./", "./index.html", "./manifest.json", "./icon.svg", "./favicon.ico",
+  "./download/index.html",
   "./icons/favicon-16.png", "./icons/favicon-32.png", "./icons/favicon-48.png",
   "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",

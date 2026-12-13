@@ -55,7 +55,9 @@ with sync_playwright() as p:
     check("text export includes custom field", "Referral code" in text)
     check("email handle has no trailing @", "@" not in [l for l in text.splitlines() if "Email handle" in l][0])
 
-    for style in ["initials", "pixel", "duck", "house", "marble", "bauhaus", "sunset", "terrain", "rings", "bloom"]:
+    styles = page.locator("#astyle option").evaluate_all("items => items.map(item => item.value)")
+    check("all 14 illustration choices are available", len(set(styles)) == 14)
+    for style in styles:
         page.select_option("#astyle", style)
         page.click("#newphoto")
         page.wait_for_timeout(80)
@@ -213,13 +215,17 @@ with sync_playwright() as p:
           all(n in used.get("name", []) and u in used.get("username", []) and e in used.get("email", []) for n, u, e in made))
     pg.context.close()
 
-    # The service worker needs http: serve the repo, answer the page with a 503 once, then go away.
-    import threading, time
+    # Serve the complete Pages build, then disconnect before the first download.
+    import runpy, tempfile, threading, time
+    from pathlib import Path
     from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+    stage = tempfile.TemporaryDirectory()
+    public = Path(stage.name)
+    runpy.run_path(os.path.join(ROOT, "tools", "build-pages.py"))["build"](public)
     failing = {"page": False}
     class Site(SimpleHTTPRequestHandler):
         def __init__(self, *a, **k):
-            super().__init__(*a, directory=ROOT, **k)
+            super().__init__(*a, directory=str(public), **k)
         def log_message(self, *a):
             pass
         def do_GET(self):
@@ -258,7 +264,13 @@ with sync_playwright() as p:
     pg.reload()
     pg.wait_for_timeout(300)
     check("offline after a server error, the service worker still has the page", pg.locator("#name").count() == 1)
+    with pg.expect_download(timeout=10000) as saved:
+        pg.click("#offline")
+    check("offline download uses the packaged HTML",
+          saved.value.suggested_filename == "identity-gen.html" and
+          saved.value.path().read_bytes() == (public / "download/index.html").read_bytes())
     pg.context.close()
+    stage.cleanup()
 
     pg = fresh()
     pg.click("#addcustom")

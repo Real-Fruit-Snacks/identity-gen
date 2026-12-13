@@ -199,6 +199,10 @@ dialog.rfs-dialog .row { justify-content:flex-end }
   .r { grid-template-areas:"dt dt" "dd dd" "act act"; gap:4px }
   .act { justify-content:start }
 }
+@media (min-width:701px) and (max-width:1100px) {
+  #photo { left:18px; width:104px; bottom:-40px }
+  .portrait-meta { padding-left:130px }
+}
 @media (max-width:1040px) {
   .bar-in,.walk,.more,footer { width:min(93vw,100% - 24px) }
   .rfs-scroll-region { scrollbar-gutter:auto }
@@ -216,7 +220,8 @@ dialog.rfs-dialog .row { justify-content:flex-end }
   .walk { grid-template-columns:1fr }
   .person { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto auto auto 1fr; gap:0 }
   .avtools { grid-column:2; grid-row:1/4; border-left:1px solid var(--edge); border-top:0; align-content:center }
-  .portrait { height:120px }
+  /* Keep the sun and its reflection clear as the card changes columns. */
+  .portrait { width:100%; height:auto; min-height:116px; aspect-ratio:2.74/1; background-position:center 31% }
   .jump { margin-block:8px 15px }
   .seed-area { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:20px; padding-block:14px }
   .seed { margin:0 }
@@ -248,7 +253,6 @@ dialog.rfs-dialog .row { justify-content:flex-end }
   .jump { margin:4px 16px 9px }
   .portrait-meta { padding-right:16px; min-height:35px }
   #photo { width:98px; left:16px; bottom:-37px; border-radius:20px }
-  .portrait { height:112px }
   .more { margin-top:32px; padding-top:26px }
   .recent li { grid-template-columns:1fr auto; gap:5px }
   .recent .when { grid-area:2 / 1 }
@@ -258,6 +262,9 @@ dialog.rfs-dialog .row { justify-content:flex-end }
   #themebtn { margin:0 }
   .bar-in { min-height:0 }
   .rfs-scroll-region { scrollbar-gutter:auto }
+}
+@media (max-width:700px) and (max-height:500px) {
+  .portrait { max-height:196px; background-position:center 25% }
 }
 @media (max-width:485px) {
   #undo .ico { display:inline }

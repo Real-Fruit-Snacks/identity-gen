@@ -56,7 +56,7 @@ With focus outside an editable field, use the following shortcuts. Buttons and l
 
 Open the hosted app once while connected. Browsers that support service workers can reopen it from the local cache. If **Reload** appears, a newer version is available. **Later** keeps the current page open.
 
-For a portable copy, choose **Save offline HTML** in the hosted app footer. Open the saved file directly without a server. It includes the program and illustration library. Your working profile stays in the browser. File storage and clipboard permissions vary by browser, so export your example before moving to another device.
+For a portable copy, choose **Save offline HTML** in the hosted app footer. Once the app has finished caching, you can save the file without a connection. Open the saved file directly without a server. It includes the program and illustration library. Your working profile stays in the browser. File storage and clipboard permissions vary by browser, so export your example before moving to another device.
 
 ## Credits
 

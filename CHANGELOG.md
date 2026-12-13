@@ -4,7 +4,7 @@
 
 - The profile card, fields, history and export controls adapt to small screens. The new monogram uses initials, and the app has its own icon for browser tabs and installed shortcuts.
 - All 14 illustration styles work offline, including Lorelei, Notionists and Open Peeps. Photo mode requests an external image only after you choose it.
-- Save a portable HTML file from the app footer. The public site now contains only the files the app and the download use.
+- Save a portable HTML file from the app footer, even after going offline. The public site now contains only the files the app and the download use.
 - Invalid seeds have an inline explanation. Removing a field or clearing the app asks for confirmation, with Cancel selected first.
 - Reset and offline updates preserve the settings and caches of other apps on the same host.
 - Fixed clearing Full name and refreshing the page replacing the whole identity, password, site and notes included, with a new one that never reached Recent identities.
