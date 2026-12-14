@@ -429,3 +429,18 @@ button > :is(kbd,span,svg) { pointer-events:none }
   .art-choice { font-size:.72rem }
   #studio-reroll { grid-column:span 2; justify-self:stretch; margin:0 }
 }
+
+/* Use the same system colors for the fill and the label, including the key hint. */
+@media (forced-colors: active) {
+  .btn:is(.primary,.danger.solid):not(:disabled),
+  .btn:is(.primary,.danger.solid):not(:disabled):is(:hover,:active),
+  .seg button[aria-pressed=true], .crop button[aria-pressed=true] {
+    forced-color-adjust:none;
+    background:Highlight;
+    color:HighlightText;
+    border-color:ButtonBorder;
+  }
+  .btn:is(.primary,.danger.solid):hover:not(:disabled),
+  :is(.seg,.crop) button:hover { text-decoration:underline; text-underline-offset:.22em; }
+  button:disabled, .btn.primary:disabled { background:ButtonFace; color:GrayText; border-color:GrayText; opacity:1; }
+}

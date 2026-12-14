@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.14.1
+
+- Keep New identity, Use avatar and the confirmation buttons readable in Windows contrast themes, including on hover and in the offline copy.
+- Show the selected avatar source and crop with the system highlight color.
+
 ## 1.14.0
 
 ### Avatar gallery

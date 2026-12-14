@@ -161,6 +161,28 @@ with sync_playwright() as p:
         pg.wait_for_timeout(300)
         return pg
 
+    # Windows draws a backplate behind text in contrast themes. Solid controls must
+    # pair the user's selection colors across the whole button and its children.
+    for scheme in ("light", "dark"):
+        contrast = browser.new_context(forced_colors="active", color_scheme=scheme,
+                                       reduced_motion="reduce", viewport={"width": 1250, "height": 860})
+        pg = fresh(contrast)
+        for control, opener in (("#new", None), ("#studio-use", "#browse"),
+                                ("#confirm [value=ok]", "#reset")):
+            if opener:
+                pg.click(opener)
+            button = pg.locator(control)
+            button.hover()
+            check(f"{scheme} contrast theme keeps a visible label on {control}", button.evaluate("""btn => {
+                const style = getComputedStyle(btn);
+                return matchMedia('(forced-colors: active)').matches &&
+                    style.forcedColorAdjust === 'none' && style.color !== style.backgroundColor &&
+                    [...btn.querySelectorAll('kbd')].every(k => getComputedStyle(k).color === style.color);
+            }"""))
+            if opener:
+                pg.keyboard.press("Escape")
+        contrast.close()
+
     def val(pg, label):   # the value shown on the row with this label
         return pg.evaluate("""l => { const r = [...document.querySelectorAll('.r')].find(r => r.querySelector('.field-name').textContent === l);
             return r ? [...r.querySelector('.field-value').childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('') : null; }""", label)
