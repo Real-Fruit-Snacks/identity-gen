@@ -164,22 +164,106 @@ def gallery(cards, light):
             f'<defs>{glyph_defs()}</defs>{"".join(parts)}</svg>')
 
 
+def strap():
+    """One folded, stitched lanyard, drawn behind the three prints."""
+    return """
+    <path d="M182 47Q262 6 358 53L336 79Q266 52 199 78Z"
+          fill="#832C16" stroke="#441D1A" stroke-width="4"/>
+    <path d="M183 46Q259 12 355 53Q262 29 196 63Z" fill="#EA571D"/>
+    <path d="M180 48L214 37L291 117L263 145L177 67Z" fill="#B73817" stroke="#431619" stroke-width="3"/>
+    <path d="M180 48L214 37L286 111L265 133Z" fill="url(#pass-tape)"/>
+    <path d="M189 47L260 119M212 44L277 112" fill="none" stroke="#FFD481"
+          stroke-width="2" stroke-dasharray="4 3"/>
+    <path d="M321 42L357 51L358 64L278 147L239 128Z"
+          fill="#AE3514" stroke="#371722" stroke-width="3"/>
+    <path d="M322 43L355 52L276 138L241 127Z" fill="url(#pass-tape)"/>
+    <path d="M346 55L275 131M323 50L254 124" fill="none" stroke="#FFDC95"
+          stroke-width="2" stroke-dasharray="4 3"/>
+    <path d="M253 118L274 122L305 89Z" fill="#FFDF8F" opacity=".48"/>
+    <path d="M310 78L328 82M303 86L321 90M296 94L314 98" stroke="#A73017" stroke-width="3"/>"""
+
+
+def fastener():
+    """Brushed nickel clasp with a brass rivet."""
+    return """
+    <path d="M242 108H286V130L277 137V160H251V137L242 130Z"
+          fill="url(#pass-nickel)" stroke="#0A192B" stroke-width="3"/>
+    <path d="M247 113H281V123H247Z" fill="#0A192B"/>
+    <path d="M249 114H279L275 119H252Z" fill="#FB8430"/>
+    <path d="M247 129H282M255 136V157H273V136" stroke="#334F66" stroke-width="2" fill="none"/>
+    <circle cx="264" cy="144" r="6" fill="#191F29"/>
+    <circle cx="264" cy="144" r="4" fill="#F99842"/>
+    <circle cx="263" cy="143" r="2" fill="#FFF0C0"/>
+    <path class="pass-glint" d="M282 96Q282 110 296 112Q282 113 282 127Q280 113 268 112Q280 110 282 96Z"
+          fill="#FFFCEC"/>"""
+
+
+def badge(card, light, center=False):
+    """A profile from the app in a raised holder, with the clip above the portrait."""
+    _, paper, ink, blue, _ = palette(light)
+    top = 39 if center else 15
+    height = top + (208 if center else 163)
+    accent = "#AA410D" if light else "#FF9A4E"
+    edge = "#0C2840" if light else "#020E1F"
+    parts = [
+        f'<rect x="-7" y="9" width="190" height="{height + 9}" rx="18" fill="#040D1A" opacity=".55"/>',
+        f'<rect x="-5" y="2" width="186" height="{height + 8}" rx="17" fill="#12324F" stroke="{edge}" stroke-width="3"/>',
+        f'<rect x="-5" y="-5" width="186" height="{height + 8}" rx="16" fill="url(#pass-nickel)" stroke="{edge}" stroke-width="2"/>',
+        f'<rect width="176" height="{height}" rx="12" fill="{paper}" stroke="#213E5B" stroke-width="2"/>',
+        f'<rect x="13" y="{top - 2}" width="150" height="150" fill="none" stroke="{blue}" stroke-width="1.7"/>',
+        frame(card, 15, top, 146),
+        f'<path d="M15 {top}h79L15 {top + 81}Z" fill="#FFF" opacity=".09"/>',
+    ]
+    if center:
+        parts.append('<rect x="59" y="10" width="58" height="15" rx="6" fill="#071423" stroke="url(#pass-nickel)" stroke-width="2"/>')
+        for x in (15, 135):
+            parts.append(f'<path d="M{x} 21l7-11h6l-7 11zm10 0 7-11h6l-7 11zm10 0 7-11h6l-7 11Z" fill="{accent}"/>')
+    if not center:
+        return "\n".join(parts)
+    name = card[0]
+    parts.append(text(name, 88, top + 174, fit(name, 21, SANS, 151), SANS, ink, anchor="middle"))
+    parts.append(text(card[1].upper(), 88, top + 195, 13.5, MONO, blue, .05, anchor="middle"))
+    return "\n".join(parts)
+
+
 def artwork(cards, light):
-    """Keep the cards symmetric about the sun and inside the link preview."""
+    """Feature three actual examples from the guide, centred under the clasp."""
     _glyphs.clear()
-    _, paper, ink, blue, line = palette(light)
-    parts = []
-    for i, x, y, angle in [(1, 70, 265, -9), (3, 340, 265, 9), (2, 205, 246, 0)]:
-        card = cards[i]
-        name = card[0]
-        parts.append(f'<g transform="translate({x} {y}) scale(.73) rotate({angle} 81 100)">')
-        parts.append('<rect y="8" width="162" height="200" rx="13" fill="#020913" opacity=".32"/>')
-        parts.append(f'<rect width="162" height="200" rx="13" fill="{paper}" stroke="{line}" stroke-width="1.6"/>')
-        parts.append(frame(card, 18, 13, 126))
-        parts.append(text(name, 81, 165, fit(name, 18, SANS, 144), SANS, ink, anchor="middle"))
-        parts.append(text(card[1].upper(), 81, 186, 12, MONO, blue, .045, anchor="middle"))
-        parts.append('</g>')
-    return f'<defs>{glyph_defs()}</defs>' + "".join(parts)
+    sides = [(4, "left", 116, -15), (3, "right", 412, 15)]
+    parts = ['<g transform="translate(20 24) scale(.89)">', strap()]
+    for i, side, cx, angle in sides:
+        parts.extend([
+            f'<g class="pass-{side}">',
+            f'<g transform="translate({cx} 238) rotate({angle}) scale(.82) translate(-88 -89)">',
+            badge(cards[i], light), '</g></g>'
+        ])
+    parts.extend([
+        '<g transform="translate(176 133)">',
+        badge(cards[2], light, center=True), '</g>', fastener(), '</g>'
+    ])
+    return """
+    <defs>
+      <linearGradient id="pass-nickel" x2=".95" y2=".26">
+        <stop stop-color="#4E84A5"/><stop offset=".18" stop-color="#D3F4FF"/>
+        <stop offset=".35" stop-color="#5581A1"/><stop offset=".68" stop-color="#FFFBF1"/>
+        <stop offset=".9" stop-color="#E8A44F"/><stop offset="1" stop-color="#84411D"/>
+      </linearGradient>
+      <linearGradient id="pass-tape" x2=".16" y2="1">
+        <stop stop-color="#FFB84A"/><stop offset=".36" stop-color="#F06E2B"/>
+        <stop offset=".73" stop-color="#EE571E"/><stop offset="1" stop-color="#942411"/>
+      </linearGradient>
+    """ + glyph_defs() + """
+    </defs>
+    <style>
+    @media (prefers-reduced-motion:no-preference){
+      .pass-left,.pass-right{animation:pass-open 1370ms cubic-bezier(.16,1,.3,1) backwards}
+      .pass-right{animation-delay:130ms;--pass-shift:-84px}
+      .pass-glint{animation:pass-flash 2750ms ease-in-out 260ms backwards}
+      @keyframes pass-open{from{opacity:0;transform:translate(var(--pass-shift,84px),-9px)}}
+      @keyframes pass-flash{0%,56%{opacity:0}39%,100%{opacity:1}}
+    }
+    </style>
+    """ + "\n".join(parts)
 
 
 def covers(cards):

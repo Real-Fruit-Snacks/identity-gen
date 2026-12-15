@@ -4,7 +4,7 @@ Create fictional profiles and avatars offline
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover-dark.svg">
-  <img src="docs/assets/cover-light.svg" alt="Identity Gen shows sample profile cards with illustrated avatars over an alpine lake at sunrise" width="100%">
+  <img src="docs/assets/cover-light.svg" alt="Identity Gen. A pixel portrait on an orange lanyard sits between a line drawing and a flower made in the app." width="100%">
 </picture>
 
 [Open Identity Gen](https://real-fruit-snacks.github.io/identity-gen/) · [Read the guide](docs/USAGE.md)
