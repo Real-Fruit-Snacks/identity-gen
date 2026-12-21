@@ -420,13 +420,17 @@
       path("M0 -10L-1.7 -5.8H-1L-2.45 -2.9H-1.5L-3 0H3L1.5 -2.9H2.45L1 -5.8H1.7Z", c)
     );
   }
+  // Use the five Afterglow silhouettes at the same scale in both scenes.
   const birds = (x, y, c) =>
     group(
-      `translate(${x} ${y})`,
-      path(
-        "M-11 -4Q-5 -4 0 0Q6 -5 12 -5Q5 -2 0 3Q-3 -1 -11 -4M9 -11Q13 -11 16 -9Q19 -12 23 -12Q19 -10 16 -7Q13 -10 9 -11M-16 6Q-12 6 -10 8Q-7 5 -3 5L-10 10Z",
-        c
-      )
+      `translate(${x} ${y}) scale(.28) translate(-1150 -178)`,
+      `<g fill="${c}">
+        <path transform="translate(1165 192) scale(1.08)" d="M-21 0l2-1q2-2 4 0l10 .5Q-9-5-8-9l-4-9 4 3-1-3 4 4-1-3Q0-13 0-8l2 5Q6-5 9-10l9-5-3 4 5-2-6 5Q12-3 7 0l9 1-8 2Q0 7-5 1l-11-.4Z"/>
+        <path transform="translate(1195 153) scale(0.76)" d="M-22 0l4-1.6q2-2 5 0L-5-1Q-8-5-14-7l6 1-2-2Q-3-7 1-3Q6-4 8-9l7-6-2 4 5-3-3 4 4-2-6 8-6 5 8 1-8 1Q1 7-5 1l-10-.4Z"/>
+        <path transform="translate(1128 142) scale(0.66)" d="M-23 0l4-1.5q2-2 5 0l8 .5Q-13-9-20-9l5-1Q-7-9 1-3Q9-4 13-7l9-1-4 2 8-1-9 4-9 4 8 1-8 1Q1 7-6 1l-11-.5Z"/>
+        <path transform="translate(1209 204) scale(0.7)" d="M-19 0l3-1.5q2-2 5 0l7 .5Q-9-4-13-12l4 2-1-3 6 4 5 6Q6-7 7-12l5-6 0 4 4-3-3 8-6 9 9 2-8 1Q0 7-5 1l-10-.5Z"/>
+        <path transform="translate(1092 185) scale(0.76)" d="M-21-1l3-1.5q2-2 5 0L-4-2Q2-6 8-3l9 1 7 4-8-1 5 3-12-2L5 2Q0 4-3 10l-8 4 3-4-5 2 5-8 4-3-10-1Z"/>
+      </g>`
     );
 
   function sunset(r, p) {

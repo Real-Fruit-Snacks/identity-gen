@@ -13,7 +13,7 @@ body:
     attributes:
       label: Version
       description: Shown at the bottom of the page
-      placeholder: "v1.14.0"
+      placeholder: "v1.14.2"
     validations:
       required: true
   - type: input

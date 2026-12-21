@@ -1,4 +1,4 @@
-const VERSION = "1.14.1";
+const VERSION = "1.14.2";
 const CACHE_PREFIX = "identity-gen-";
 const CACHE = CACHE_PREFIX + "rfs3-art-" + VERSION;
 const ASSETS = [
@@ -17,7 +17,7 @@ const ASSETS = [
 const files = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(path => new Request(path, { cache: "reload" })))));
 });
 
 self.addEventListener("activate", event => {

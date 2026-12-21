@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>identity-gen — Create fictional profiles and avatars offline</title>
+<title>Identity Gen — Create fictional profiles and avatars offline</title>
 <meta name="description" content="Create a fictional profile for a form or mockup. Edit fields, save a 512 px avatar and export your example as text, Markdown or JSON. No account required.">
   <link rel="canonical" href="https://real-fruit-snacks.github.io/identity-gen/">
 <meta property="og:title" content="Identity Gen — Create fictional profiles and avatars offline">
@@ -46,10 +46,9 @@ try {
   @font-face { font-family: "Azeret Mono"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("fonts/azeret-mono-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
   @font-face { font-family: "Azeret Mono"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("fonts/azeret-mono-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 </style>
-<link rel="stylesheet" href="assets/rfs.css">
-<link rel="stylesheet" href="assets/rfs-components.css">
-<link rel="stylesheet" href="assets/identity.css">
-<script src="assets/rfs-motion.js" defer></script>
+<link rel="stylesheet" href="assets/rfs.css?v=1.14.2">
+<link rel="stylesheet" href="assets/rfs-components.css?v=1.14.2">
+<link rel="stylesheet" href="assets/identity.css?v=1.14.2">
 <!-- rfs:jsonld -->
 <script type="application/ld+json">
 {
@@ -103,7 +102,7 @@ try {
     <div class="acts">
       <button class="btn" id="themebtn" type="button" aria-label="Switch to light mode"><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#rfs-i-sun"/></svg></button>
       <button class="btn" id="undo" type="button" title="Restore the previous profile (U)" aria-keyshortcuts="U" disabled><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#rfs-i-arrow-left"/></svg><span>Undo</span> <kbd aria-hidden="true">U</kbd></button>
-      <button class="btn primary" id="new" type="button" aria-keyshortcuts="N"><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#rfs-i-plus"/></svg>New identity <kbd aria-hidden="true">N</kbd></button>
+      <button class="btn primary" id="new" aria-label="New identity" type="button" aria-keyshortcuts="N"><svg class="ico" width="18" height="18" aria-hidden="true"><use href="#rfs-i-plus"/></svg><span>New<span class="identity-word"> identity</span></span> <kbd aria-hidden="true">N</kbd></button>
     </div>
   </div>
 </header>
@@ -124,32 +123,37 @@ try {
         <button type="button" data-style="local" aria-pressed="true">Illustrated</button>
         <button type="button" data-style="real" aria-pressed="false" title="Requests an image from the provider in Settings">Photo · online</button>
       </div>
-      <span id="imgtools">
-        <span class="sel"><select id="astyle" aria-label="Illustration style">
-          <optgroup label="Portraits" data-gallery="people-set">
-            <option value="badge">Monogram</option>
-            <option value="initials">Initials</option>
-            <option value="pixel">Pixel</option>
-            <option value="duck">Duck</option>
-            <option value="lorelei">Lorelei</option>
-            <option value="notionists">Notionists</option>
-            <option value="openPeeps">Open Peeps</option>
-          </optgroup>
-          <optgroup label="Scenes &amp; patterns" data-gallery="art-set">
-            <option value="sunset">Sunset</option>
-            <option value="terrain">Terrain</option>
-            <option value="house">House</option>
-            <option value="marble">Marble</option>
-            <option value="bauhaus">Bauhaus</option>
-            <option value="rings">Rings</option>
-            <option value="bloom">Bloom</option>
-          </optgroup>
-        </select></span>
-        <button class="btn" id="browse" type="button" aria-haspopup="dialog" aria-controls="avatar-studio"><svg class="ico" aria-hidden="true"><use href="#rfs-i-image"/></svg>Browse</button>
-      </span>
+      <div class="rfs-panel-stack">
+        <span id="imgtools">
+          <span class="sel"><select id="astyle" aria-label="Illustration style">
+            <optgroup label="Portraits" data-gallery="people-set">
+              <option value="badge">Monogram</option>
+              <option value="initials">Initials</option>
+              <option value="pixel">Pixel</option>
+              <option value="duck">Duck</option>
+              <option value="lorelei">Lorelei</option>
+              <option value="notionists">Notionists</option>
+              <option value="openPeeps">Open Peeps</option>
+            </optgroup>
+            <optgroup label="Scenes &amp; patterns" data-gallery="art-set">
+              <option value="sunset">Sunset</option>
+              <option value="terrain">Terrain</option>
+              <option value="house">House</option>
+              <option value="marble">Marble</option>
+              <option value="bauhaus">Bauhaus</option>
+              <option value="rings">Rings</option>
+              <option value="bloom">Bloom</option>
+            </optgroup>
+          </select></span>
+          <button class="btn" id="browse" type="button" aria-haspopup="dialog" aria-controls="avatar-studio"><svg class="ico" aria-hidden="true"><use href="#rfs-i-image"/></svg>Browse</button>
+        </span>
+        <p id="photo-state" class="note" hidden></p>
+      </div>
       <button class="btn" id="newphoto" type="button" aria-keyshortcuts="P"><span id="variation-label">New avatar</span> <kbd aria-hidden="true">P</kbd></button>
-      <span class="row" id="imgsave"><button class="btn" id="saveimg" type="button">Save PNG</button><button class="btn" id="copyimg" type="button">Copy image</button></span>
-      <p id="imghint">Right-click the photo to save or copy it.</p>
+      <div class="rfs-panel-stack">
+        <span class="row" id="imgsave"><button class="btn" id="saveimg" type="button">Save PNG</button><button class="btn" id="copyimg" type="button">Copy image</button></span>
+        <p id="imghint" hidden>Open the photo to preview it or save the original.</p>
+      </div>
     </div>
     <div class="seed-area" id="seed-tools">
       <div class="seed">
@@ -158,10 +162,13 @@ try {
       </div>
       <div class="restore">
         <label class="vh" for="seedin">Seed to restore</label>
-        <input class="field" id="seedin" type="text" placeholder="Paste a seed" spellcheck="false" autocomplete="off" aria-describedby="seed-error">
+        <input class="field" id="seedin" type="text" placeholder="Paste a seed" spellcheck="false" autocomplete="off" aria-describedby="seed-hint">
         <button class="btn" id="loadseed" type="button">Load</button>
       </div>
-      <p role="alert" id="seed-error" hidden></p>
+      <div class="rfs-panel-stack seed-help">
+        <p id="seed-hint">Use both halves of a seed to restore a generated profile.</p>
+        <p role="alert" id="seed-error" hidden>Paste the full seed, including the hyphen between its two halves.</p>
+      </div>
     </div>
   </aside>
 
@@ -231,22 +238,24 @@ try {
         <label><input class="rfs-radio" type="radio" name="pwmode" id="pwModePhrase" value="phrase" checked> Passphrase</label>
         <label><input class="rfs-radio" type="radio" name="pwmode" id="pwModeChars" value="chars"> Random characters</label>
       </div>
-      <div id="phraseOpts">
-        <div class="rng"><label for="pwwords">Words</label><output id="pwwordsv">4</output><input id="pwwords" class="rfs-fader" type="range" min="3" max="8" value="4"></div>
-        <div class="chk">
-          <label>Separator <span class="sel"><select id="pwsep"><option value="-">-</option><option value=".">.</option><option value="_">_</option><option value=" ">space</option><option value="">none</option></select></span></label>
-          <label><input class="rfs-check" type="checkbox" id="pwCap" checked> Capitalize words</label>
-          <label><input class="rfs-check" type="checkbox" id="pwNum" checked> Add a number</label>
+      <div class="rfs-panel-stack">
+        <div id="phraseOpts">
+          <div class="rng"><label for="pwwords">Words</label><output id="pwwordsv">4</output><input id="pwwords" class="rfs-fader" type="range" min="3" max="8" value="4"></div>
+          <div class="chk">
+            <label>Separator <span class="sel"><select id="pwsep"><option value="-">-</option><option value=".">.</option><option value="_">_</option><option value=" ">space</option><option value="">none</option></select></span></label>
+            <label><input class="rfs-check" type="checkbox" id="pwCap" checked> Capitalize words</label>
+            <label><input class="rfs-check" type="checkbox" id="pwNum" checked> Add a number</label>
+          </div>
         </div>
-      </div>
-      <div id="charOpts" hidden>
-        <div class="rng"><label for="pwlen">Length</label><output id="pwlenv">20</output><input id="pwlen" class="rfs-fader" type="range" min="8" max="64" value="20"></div>
-        <div class="chk">
-          <label><input class="rfs-check" type="checkbox" id="pwUpper" checked> Uppercase</label>
-          <label><input class="rfs-check" type="checkbox" id="pwLower" checked> Lowercase</label>
-          <label><input class="rfs-check" type="checkbox" id="pwDigits" checked> Digits</label>
-          <label><input class="rfs-check" type="checkbox" id="pwSymbols" checked> Symbols</label>
-          <label><input class="rfs-check" type="checkbox" id="pwAmbig" checked> Avoid look-alikes (0 O l 1 I)</label>
+        <div id="charOpts" hidden>
+          <div class="rng"><label for="pwlen">Length</label><output id="pwlenv">20</output><input id="pwlen" class="rfs-fader" type="range" min="8" max="64" value="20"></div>
+          <div class="chk">
+            <label><input class="rfs-check" type="checkbox" id="pwUpper" checked> Uppercase</label>
+            <label><input class="rfs-check" type="checkbox" id="pwLower" checked> Lowercase</label>
+            <label><input class="rfs-check" type="checkbox" id="pwDigits" checked> Digits</label>
+            <label><input class="rfs-check" type="checkbox" id="pwSymbols" checked> Symbols</label>
+            <label><input class="rfs-check" type="checkbox" id="pwAmbig" checked> Avoid look-alikes (0 O l 1 I)</label>
+          </div>
         </div>
       </div>
     </div>
@@ -260,9 +269,12 @@ try {
           <option value="url">Custom image URL</option>
         </select></span>
       </label>
-      <label class="sublabel">Image URL
-        <input class="field" id="url" type="url" placeholder="https://example.com/random-face.jpg" spellcheck="false">
-      </label>
+      <div class="rfs-panel-stack">
+        <label class="sublabel">Image URL
+          <input class="field" id="url" type="url" placeholder="https://example.com/random-face.jpg" spellcheck="false">
+        </label>
+        <p id="source-note" class="note">Photo mode requests an image from thispersondoesnotexist.com.</p>
+      </div>
       <p class="note">Illustrations work offline. Choosing Photo shares your network address with the image provider.</p>
     </div>
   </div>
@@ -274,6 +286,7 @@ try {
     </div>
     <div class="pane">
       <h3>Stored on this device</h3>
+      <p id="storage-warning" role="status" hidden></p>
       <p class="note">This browser keeps your settings, profile, ten recent identities and a list of used names and handles. Anyone with access to this browser profile can see them.</p>
       <div class="row"><button class="btn danger" id="reset" type="button">Reset Identity Gen</button></div>
     </div>
@@ -358,11 +371,12 @@ try {
   </form>
 </dialog>
 
-<script src="assets/illustrations.js"></script>
-<script src="assets/avatars.js"></script>
+<script src="assets/illustrations.js?v=1.14.2"></script>
+<script src="assets/avatars.js?v=1.14.2"></script>
+<script src="assets/rfs-motion.js?v=1.14.2"></script>
 <script>
 (() => {
-  const VERSION = "1.14.1";
+  const VERSION = "1.14.2";
   const offline = document.getElementById("offline");
   if (offline && location.protocol === "file:") offline.hidden = true;
   // ---------- data ----------
@@ -501,7 +515,14 @@ try {
   // Remember names, usernames and email handles already handed out on this device so new identities don't repeat them.
   // Other tabs add to it too, so it's read again before each change.
   let used = { name: [], username: [], email: [] };
-  function loadUsed() { try { used = { name: [], username: [], email: [], ...JSON.parse(localStorage.getItem("usedValues") || "{}") }; } catch (_) {} }
+  function loadUsed() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("usedValues") || "{}");
+      for (const kind of ["name", "username", "email"]) {
+        if (Array.isArray(saved?.[kind])) used[kind] = saved[kind];
+      }
+    } catch (_) {}
+  }
   loadUsed();
   function unique(kind, make, key = x => x) {
     let v = make();
@@ -552,7 +573,7 @@ try {
   const photo = $("photo"), srcSel = $("src"), urlIn = $("url"), astyle = $("astyle");
   const TPDNE = "https://thispersondoesnotexist.com/random-person.jpeg";
   let current = null, style = "local", seed = "";
-  let themeMode = "dark", themeChanging = false;
+  let themeMode = "dark", requestedTheme, themeChanging = false;
   function applyTheme(next, persist = false) {
     if (next === "light" || next === "dark") {
       themeMode = next;
@@ -577,27 +598,36 @@ try {
     const cs = document.querySelector('meta[name="color-scheme"]'); if (cs) cs.content = isLight ? "light" : "dark";
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue("--rfs-bg").trim();
   }
-  $("themebtn").addEventListener("click", ev => {
+  $("themebtn").addEventListener("click", async ev => {
+    requestedTheme = requestedTheme === "light" ? "dark" : "light";
     if (themeChanging) return;
-    const next = themeMode === "light" ? "dark" : "light";
-    const swap = () => { applyTheme(next, true); saveSettings(); };
-    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return swap();
-    const r = ev.currentTarget.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-    const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    const vt = document.startViewTransition(swap);
     themeChanging = true;
-    const animated = vt.ready.then(() => {
-      document.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
-        { duration: 520, easing: "cubic-bezier(0.16, 1, 0.3, 1)", pseudoElement: "::view-transition-new(root)" });
-    });
-    Promise.allSettled([animated, vt.updateCallbackDone, vt.finished]).then(() => { themeChanging = false; });
+    const button = ev.currentTarget;
+    try {
+      while (requestedTheme !== themeMode) {
+        const next = requestedTheme;
+        const swap = () => { if (requestedTheme === next) applyTheme(next, true); };
+        if (!document.startViewTransition || reduceMotion()) { swap(); continue; }
+        const r = button.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+        const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        const vt = document.startViewTransition(swap);
+        const animated = vt.ready.then(() => {
+          if (reduceMotion() || themeMode !== next) return;
+          document.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+            { duration: 520, easing: "cubic-bezier(0.16, 1, 0.3, 1)", pseudoElement: "::view-transition-new(root)" });
+        });
+        await Promise.allSettled([animated, vt.updateCallbackDone, vt.finished]);
+      }
+    } finally { themeChanging = false; }
   });
   addEventListener("storage", e => {
     if (e.key === "rfs-theme" || e.key === "color-scheme" || e.key === "theme" || e.key === null) {
-      applyTheme(e.key === null ? undefined : (e.newValue === "light" ? "light" : "dark"), false);
+      applyTheme();
+      requestedTheme = themeMode;
     }
   });
   applyTheme();
+  requestedTheme = themeMode;
   try {
     // A remote photo is an explicit choice on this visit.
     style = "local";
@@ -629,11 +659,11 @@ try {
       localStorage.setItem("pwSettings", JSON.stringify(pwSettings()));
       localStorage.setItem("unSettings", JSON.stringify(unSettings()));
       localStorage.setItem("kitRate", kitEl.value);
-      localStorage.setItem("rfs-theme", themeMode);
     } catch (_) {}
   }
   function syncSource() {
     urlIn.closest("label").hidden = srcSel.value !== "url";
+    $("source-note").hidden = srcSel.value === "url";
   }
   syncSource();
   srcSel.addEventListener("change", () => {
@@ -681,13 +711,16 @@ try {
   function syncSeg() { document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.style === style))); }
 
   // ---------- photo ----------
+  const previewTitle = RFS.reserveLabel($("studio-name"), ...Array.from(astyle.options, o => o.textContent), "Online photo");
+  const variation = RFS.reserveLabel($("variation-label"), "New photo");
+  const imageSize = RFS.reserveLabel($("avatar-size"), "Online");
+  const photoState = RFS.reserveLabel($("photo-state"), "Loading photo…", "Original photo · 88888 × 88888 px");
   function syncImgTools() {
     const real = style === "real" && !!photo.querySelector("img");
     $("imgtools").hidden = real; $("imgsave").hidden = real;
-    $("imghint").hidden = !real;
-    $("variation-label").textContent = real ? "New photo" : "New avatar";
-    $("avatar-size").textContent = real ? "Online" : "512 × 512 px";
-    if (real) $("imghint").textContent = "Open the photo to preview the crop or save the original.";
+    $("imghint").hidden = $("photo-state").hidden = !real;
+    variation.textContent = real ? "New photo" : "New avatar";
+    imageSize.textContent = real ? "Online" : "512 × 512 px";
   }
   function avatarArt(name, token) {
     const initial = value => Array.from((value || "").trim())[0] || "";
@@ -707,8 +740,7 @@ try {
     photo.removeAttribute("aria-busy");
     syncImgTools();
     if (!art) {
-      $("imghint").textContent = "Illustration unavailable. Showing initials.";
-      $("imghint").hidden = false;
+      showToast("warn", "[!]", "Illustration unavailable. Showing initials.");
     }
   }
   // Keep changes local to the dialog until the user applies the selection.
@@ -756,7 +788,7 @@ try {
       key.tabIndex = name === value ? 0 : -1;
     }
     const label = styleNames.get(value);
-    $("studio-name").textContent = label;
+    previewTitle.textContent = label;
     preview.alt = label + " avatar preview";
     preview.src = choices.get(value).firstElementChild.src;
   }
@@ -785,7 +817,7 @@ try {
       // Move the downloaded photo into the viewer without contacting its provider again.
       preview.replaceWith(remotePreview);
       remotePreview.id = "studio-preview";
-      $("studio-name").textContent = "Online photo";
+      previewTitle.textContent = "Online photo";
       $("studio-title").textContent = "Photo preview";
       $("studio-info").textContent = "The preview crops the original to fit a profile picture.";
       $("studio-size").textContent = "Right-click or touch and hold the image to save it.";
@@ -831,6 +863,7 @@ try {
     say(styleNames.get(draftStyle) + " avatar applied.");
   });
   studio.addEventListener("close", () => {
+    if (studio.open) return;
     if (remotePreview) {
       remotePreview.replaceWith(preview);
       remotePreview.removeAttribute("id");
@@ -863,8 +896,7 @@ try {
         if (!photo.contains(img)) return;
         photo.removeAttribute("aria-busy");
         photo.setAttribute("aria-label", "Open photo preview");
-        $("avatar-size").textContent = img.naturalWidth + " × " + img.naturalHeight + " px";
-        $("imghint").textContent = "Open the photo to preview the crop or save the original.";
+        photoState.textContent = "Original photo · " + img.naturalWidth + " × " + img.naturalHeight + " px";
       };
       img.onerror = () => {
         if (!img.isConnected) return;
@@ -876,7 +908,7 @@ try {
       };
       photo.replaceChildren(img);
       syncImgTools();
-      $("imghint").textContent = "Loading a photo from your selected provider…";
+      photoState.textContent = "Loading photo…";
       if (!navigator.onLine) { img.onerror(); return; }
       const [base] = url.split("#");
       img.src = base + (base.includes("?") ? "&" : "?") + "t=" + Date.now() + rnd(1e6);
@@ -901,11 +933,13 @@ try {
     });
   }
   $("saveimg").addEventListener("click", async e => {
-    try { download(await avatarBlob(), (current ? current.username : "avatar") + ".png"); flash(e.target, "Saved"); }
+    const button = e.currentTarget, filename = fileBase() + ".png";
+    try { download(await avatarBlob(), filename); flash(button, "Saved"); }
     catch (_) { showToast("fail", "[x]", "Couldn’t save the avatar. Try a different illustration."); }
   });
   $("copyimg").addEventListener("click", async e => {
-    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": await avatarBlob() })]); flash(e.target, "Copied"); }
+    const button = e.currentTarget;
+    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": avatarBlob() })]); flash(button, "Copied"); }
     catch (_) { showToast("fail", "[x]", "This browser can’t copy the avatar. Use Save PNG."); }
   });
 
@@ -921,6 +955,13 @@ try {
     el.spellcheck = false; el.setAttribute("role", "textbox");
   }
   function rowId(opts, label) { return opts.sec !== undefined ? "sec" + opts.sec : opts.cus !== undefined ? "cus" + opts.cus : (opts.field || opts.key) + ":" + label; }
+  // Keep each generated field steady as the available line length changes.
+  // Longer edits remain scrollable and selectable in the same space.
+  const lengths = {
+    emailLocalPart: 24, username: 24, displayName: 21, password: 48, pin: 4, phone: 15,
+    fullName: 22, birthdate: 20, gender: 22, city: 22, state: 2, zip: 5, street: 30,
+    country: 16, occupation: 30, company: 38, language: 12, favoriteColor: 14, hobby: 24, bio: 96
+  };
   function row(dl, label, value, opts = {}) {
     const listRow = opts.sec !== undefined ? current.security[opts.sec] : opts.cus !== undefined ? current.custom[opts.cus] : null;
     const wrap = document.createElement("div"); wrap.className = "r";
@@ -940,12 +981,26 @@ try {
         autosave();
       });
     }
-    const dd = document.createElement("div"); dd.className = "field-value"; dd.textContent = value; dd.setAttribute("aria-label", (label || (opts.sec !== undefined ? "Answer" : "Custom field")) + " value");
+    const dd = document.createElement("div"); dd.className = "field-value"; dd.setAttribute("aria-label", (label || (opts.sec !== undefined ? "Answer" : "Custom field")) + " value");
     editable(dd); dd.title = "Click to edit";
-    if (opts.suffix) dd.insertAdjacentHTML("beforeend", `<small contenteditable="false">${opts.suffix}</small>`);
-    dd.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); dd.blur(); } if (ev.key === "Escape") { dd.textContent = value; dd.setAttribute("aria-label", (label || (opts.sec !== undefined ? "Answer" : "Custom field")) + " value"); if (opts.suffix) dd.insertAdjacentHTML("beforeend", `<small contenteditable="false">${opts.suffix}</small>`); dd.blur(); } });
+    function writeValue(next) {
+      value = next;
+      dd.textContent = value;
+      if (opts.key === "birthdate" && current.age) {
+        const suffix = document.createElement("small");
+        suffix.contentEditable = "false";
+        suffix.textContent = " (age " + current.age + ")";
+        dd.append(suffix);
+      }
+    }
+    writeValue(value);
+    dd.addEventListener("keydown", ev => {
+      if (ev.isComposing) return;
+      if (ev.key === "Enter") { ev.preventDefault(); dd.blur(); }
+      if (ev.key === "Escape") { ev.preventDefault(); writeValue(value); dd.blur(); }
+    });
     dd.addEventListener("blur", () => {
-      const text = Array.from(dd.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join("").trim();
+      const text = Array.from(dd.childNodes).filter(n => n.contentEditable !== "false").map(n => n.textContent).join("").trim();
       if (text === value) return;
       if (opts.sec !== undefined) current.security[opts.sec].answer = text;
       else if (opts.cus !== undefined) current.custom[opts.cus].value = text;
@@ -955,8 +1010,18 @@ try {
       else if (opts.key === "city" && label === "State") current.state = text;
       else if (opts.field) current[opts.field] = text;
       else current[opts.key] = text;
-      renderFields();
+      // Keep the next click or Tab target alive while the editor blurs.
+      for (const item of walk) {
+        item.writeValue(item.text());
+        paintRow(item);
+      }
+      refreshProfile();
     });
+    const slot = document.createElement("div");
+    slot.className = "value-slot";
+    slot.dataset.measure = "0".repeat(lengths[opts.field || opts.key] || 28);
+    if (["password", "emailLocalPart", "username"].includes(opts.key)) slot.classList.add("token-value");
+    slot.append(dd);
     const act = document.createElement("span"); act.className = "act";
     if (RULES[opts.key]) {
       const a = document.createElement("button"); a.type = "button"; a.className = "torule"; a.textContent = "Rules";
@@ -971,11 +1036,12 @@ try {
     const kb = document.createElement("kbd"); kb.className = "kb"; kb.textContent = "Enter"; kb.setAttribute("aria-hidden", "true");
     const btn = document.createElement("button");
     btn.className = "btn sm cp"; btn.type = "button"; btn.textContent = "Copy";
+    const action = RFS.reserveLabel(btn, "Copied", "Retry");
     btn.addEventListener("click", async ev => {
       const byKey = ev.detail === 0;
       if (!byKey) btn.blur();
-      await copyRow(walk.indexOf(entry), true);
-      if (byKey && walk[cursorAt]) walk[cursorAt].btn.focus({ preventScroll: true });   // Enter, Enter, Enter walks the list
+      const advanced = await copyRow(walk.indexOf(entry), true);
+      if (advanced && byKey && document.activeElement === btn) walk[cursorAt].btn.focus({ preventScroll: true });   // Enter, Enter, Enter walks the list
     });
     act.append(rb, kb, btn);
     if (listRow) {
@@ -1002,20 +1068,18 @@ try {
       });
       act.append(x);
     }
-    // A mouse press on a row's button doesn't focus it: focus would mark the row as next, which shows its Enter hint
-    // and slides the buttons left under the pointer, so the click was lost. It still takes focus out of Notes or Site,
-    // so Enter and the keys work after it, and an open edit still blurs the usual way, so it's saved.
+    // Let Enter continue the copy sequence after a pointer action.
     act.addEventListener("mousedown", ev => {
       const f = document.activeElement;
       if (!ev.target.closest("button") || (f && f.isContentEditable)) return;
       ev.preventDefault();
       if (f && f !== document.body) f.blur();
     });
-    wrap.append(n, dt, dd, act);
+    wrap.append(n, dt, slot, act);
     wrap.addEventListener("click", ev => { if (!ev.target.closest("button, [contenteditable]")) moveCursor(walk.indexOf(entry)); });
     wrap.addEventListener("focusin", () => { const i = walk.indexOf(entry); if (i !== cursorAt) moveCursor(i, false); });
     dl.append(wrap);
-    const entry = { el: wrap, n, dd, btn, rb, id: rowId(opts, label), name: (label || (opts.sec !== undefined ? "answer" : "value")).toLowerCase(),
+    const entry = { el: wrap, n, dd, btn, rb, action, writeValue, id: rowId(opts, label), name: (label || (opts.sec !== undefined ? "answer" : "value")).toLowerCase(),
       text: () => listRow ? (listRow.answer ?? listRow.value) : valueOf(opts, label) };
     walk.push(entry);
   }
@@ -1050,7 +1114,7 @@ try {
     const done = isCopied(e);
     e.el.toggleAttribute("data-copied", done);
     e.btn.classList.remove("fail"); e.btn.classList.toggle("done", done);
-    e.btn.textContent = done ? "Copied" : "Copy";
+    e.action.textContent = done ? "Copied" : "Copy";
     e.btn.setAttribute("aria-label", (done ? "Copied " : "Copy ") + e.name);
   }
   function paintMeter() {
@@ -1089,21 +1153,29 @@ try {
     toastTimer = setTimeout(() => { try { el.hidePopover(); } catch (_) {} }, 2200);
   }
   function say(msg) { const a = $("announce"); a.textContent = ""; setTimeout(() => { a.textContent = msg; }, 30); }
+  let copyAttempt = 0;
   async function copyRow(i, advance) {
     const e = walk[i]; if (!e) return;
-    const text = e.text();
+    const text = e.text(), attempt = ++copyAttempt, from = cursorAt;
+    const active = () => walk[i] === e && attempt === copyAttempt && text === e.text();
+    clearTimeout(e.retry);
     try {
       await navigator.clipboard.writeText(text);
+      if (!active()) return;
       copied.set(e.id, text); paintRow(e); paintMeter();
       showToast("ok", "[ok]", `Copied ${e.name}`);
-      const next = advance && i + 1 < walk.length ? walk[i + 1] : null;
+      const next = advance && from === cursorAt && i + 1 < walk.length ? walk[i + 1] : null;
       say(`Copied ${e.name}.` + (next ? ` Next: ${next.name}.` : ""));
       if (next) moveCursor(i + 1);
+      return !!next;
     } catch (_) {
-      e.btn.textContent = "Retry"; e.btn.classList.add("fail");
+      if (!active()) return;
+      e.action.textContent = "Retry";
+      e.btn.setAttribute("aria-label", "Retry copying " + e.name);
+      e.btn.classList.add("fail");
       showToast("fail", "[x]", `Select ${e.name} and copy it manually.`);
       say(`Couldn't copy ${e.name}. Select the value and copy it by hand.`);
-      setTimeout(() => paintRow(e), 2400);
+      e.retry = setTimeout(() => paintRow(e), 2400);
     }
   }
   function rerollRow(i, refocus) {
@@ -1127,9 +1199,14 @@ try {
     p.classList.add("lit"); setTimeout(() => p.classList.remove("lit"), 1200);
     const f = p.querySelector("input, select"); if (f) f.focus({ preventScroll: true });
   }
-  function renderFields() {
+  function refreshProfile() {
     $("name").textContent = current.fullName;
-    $("tagline").textContent = `${current.occupation} in ${current.city}`;
+    $("tagline").textContent = current.occupation + " in " + current.city;
+    paintMeter(); placeCursor(false);
+    if (["initials", "badge"].includes(astyle.value) && style !== "real") renderPhoto(false);
+    autosave();
+  }
+  function renderFields() {
     $("sechint").hidden = current.security.length > 0;
     $("customhint").hidden = (current.custom || []).length > 0;
     walk = [];
@@ -1138,9 +1215,7 @@ try {
       for (const [label, value, opts] of rows) row(dl, label, value, opts);
     }
     walk.forEach((e, k) => { e.n.textContent = String(k + 1).padStart(2, "0"); paintRow(e); });
-    paintMeter(); placeCursor(false);
-    if (["initials", "badge"].includes(astyle.value) && style !== "real") renderPhoto(false);
-    autosave();
+    refreshProfile();
   }
   addEventListener("resize", () => placeCursor(false));
   if (document.fonts) document.fonts.ready.then(() => placeCursor(false));
@@ -1153,8 +1228,11 @@ try {
     const order = [...history].sort((a, b) => (b.current.createdAt || b.at || 0) - (a.current.createdAt || a.at || 0));
     order.forEach(snap => {
       const li = document.createElement("li");
-      const who = document.createElement("span"); who.className = "who"; who.textContent = snap.current.fullName;
-      const sm = document.createElement("small"); sm.textContent = snap.current.username + (snap.site ? " · " + snap.site : ""); who.append(sm);
+      const who = document.createElement("span"); who.className = "who";
+      const name = document.createElement("span");
+      name.textContent = name.title = snap.current.fullName;
+      who.append(name);
+      const sm = document.createElement("small"); sm.textContent = sm.title = snap.current.username + (snap.site ? " · " + snap.site : ""); who.append(sm);
       const when = document.createElement("span"); when.className = "when"; const ts = snap.current.createdAt || snap.at; when.textContent = ts ? "created " + new Date(ts).toLocaleString() : "";
       const btn = document.createElement("button"); btn.className = "btn sm"; btn.type = "button"; btn.textContent = "Restore";
       btn.setAttribute("aria-label", "Restore " + snap.current.fullName);
@@ -1168,12 +1246,44 @@ try {
       li.append(who, when, btn); ul.append(li);
     });
   }
-  function autosave() { if (!current) return; try { localStorage.setItem("currentIdentity", JSON.stringify(snapshot())); } catch (_) {} }
+  // Keep unreadable records intact. The user can still work and export in this tab.
+  let sessionOnly = false;
+  function warnStorage() {
+    if (sessionOnly) return;
+    sessionOnly = true;
+    const warning = $("storage-warning");
+    warning.textContent = "Browser storage is unavailable or unreadable. Export your example before leaving this tab.";
+    warning.hidden = false;
+    showToast("warn", "[!]", warning.textContent);
+  }
+  function validSnapshot(value) {
+    return typeof value?.current?.firstName === "string" &&
+      ["security", "custom"].every(key => value.current[key] == null ||
+        (Array.isArray(value.current[key]) && value.current[key].every(row => row && typeof row === "object")));
+  }
+  function autosave() {
+    if (!current || sessionOnly) return;
+    try { localStorage.setItem("currentIdentity", JSON.stringify(snapshot())); }
+    catch (_) { warnStorage(); }
+  }
   // The saved history is shared with other tabs: read it again before each change, and follow their changes.
   let history = [];
-  function loadHistory() { try { history = JSON.parse(localStorage.getItem("identityHistory") || "[]"); } catch (_) {} }
+  function loadHistory() {
+    if (sessionOnly) return;
+    try {
+      const found = JSON.parse(localStorage.getItem("identityHistory") || "[]");
+      if (Array.isArray(found) && found.every(validSnapshot)) history = found;
+      else warnStorage();
+    } catch (_) { warnStorage(); }
+  }
   function showHistory() { $("undo").disabled = !history.length; renderRecent(); }
-  function saveHistory() { try { localStorage.setItem("identityHistory", JSON.stringify(history)); } catch (_) {} showHistory(); }
+  function saveHistory() {
+    if (!sessionOnly) {
+      try { localStorage.setItem("identityHistory", JSON.stringify(history)); }
+      catch (_) { warnStorage(); }
+    }
+    showHistory();
+  }
   loadHistory();
   addEventListener("storage", e => { if (e.key === "identityHistory" || e.key === null) { loadHistory(); showHistory(); } });
   const sameIdentity = (a, b) => a.seed === b.seed && a.createdAt === b.createdAt;
@@ -1270,21 +1380,25 @@ try {
       offline.removeAttribute("aria-busy");
     }
   });
-  const fileBase = () => (current.username || "identity").replace(/[^a-z0-9_-]/gi, "");
+  const fileBase = () => (current.username || "").replace(/[^a-z0-9_-]/gi, "") || "identity";
   async function copy(btn, text) {
     try { await navigator.clipboard.writeText(text); flash(btn, "Copied"); showToast("ok", "[ok]", "Copied to clipboard"); }
     catch (_) { showToast("fail", "[x]", "Clipboard unavailable. Save a file or select the text to copy it."); }
   }
+  const labels = new Map();
+  for (const id of ["copytext", "copymd", "copyjson", "copyseed", "saveimg", "copyimg", "loadseed"]) {
+    const btn = $(id), original = btn.textContent;
+    const feedback = id === "saveimg" ? "Saved" : id === "loadseed" ? "Loaded" : "Copied";
+    labels.set(btn, { original, slot: RFS.reserveLabel(btn, feedback) });
+  }
   function flash(btn, msg) {
-    const original = btn.dataset.label || btn.textContent;
-    btn.dataset.label = original;
-    clearTimeout(btn.restoreLabel);
-    btn.textContent = msg;
+    const label = labels.get(btn);
+    clearTimeout(label.timer);
+    label.slot.textContent = msg;
     btn.classList.add("done");
-    btn.restoreLabel = setTimeout(() => {
-      btn.textContent = original;
+    label.timer = setTimeout(() => {
+      label.slot.textContent = label.original;
       btn.classList.remove("done");
-      delete btn.dataset.label;
     }, 1200);
   }
 
@@ -1296,14 +1410,16 @@ try {
   $("addsec").addEventListener("click", addSecurity);
   $("addcustom").addEventListener("click", addCustom);
   $("newphoto").addEventListener("click", () => renderPhoto());
-  $("copytext").addEventListener("click", e => copy(e.target, asText()));
-  $("copymd").addEventListener("click", e => copy(e.target, asMarkdown()));
-  $("copyjson").addEventListener("click", e => copy(e.target, asJSON()));
+  $("copytext").addEventListener("click", e => copy(e.currentTarget, asText()));
+  $("copymd").addEventListener("click", e => copy(e.currentTarget, asMarkdown()));
+  $("copyjson").addEventListener("click", e => copy(e.currentTarget, asJSON()));
   $("dltext").addEventListener("click", () => download(new Blob([asText()], { type: "text/plain" }), fileBase() + ".txt"));
   $("dlmd").addEventListener("click", () => download(new Blob([asMarkdown()], { type: "text/markdown" }), fileBase() + ".md"));
-  $("copyseed").addEventListener("click", e => copy(e.target, `${current.seed}-${seed}`));
+  $("copyseed").addEventListener("click", e => copy(e.currentTarget, `${current.seed}-${seed}`));
   function clearSeedError() {
     $("seedin").removeAttribute("aria-invalid");
+    $("seedin").setAttribute("aria-describedby", "seed-hint");
+    $("seed-hint").hidden = false;
     $("seed-error").hidden = true;
   }
   $("mobile-tools").addEventListener("click", event => {
@@ -1318,19 +1434,21 @@ try {
     const m = $("seedin").value.trim().match(/^([0-9a-f]{16})-([0-9a-f]{16})$/i);
     if (!m) {
       $("seedin").setAttribute("aria-invalid", "true");
+      $("seedin").setAttribute("aria-describedby", "seed-error");
+      $("seed-hint").hidden = true;
       $("seed-error").hidden = false;
-      $("seed-error").textContent = "Paste the full seed, including the hyphen between its two halves.";
       $("seedin").focus();
       return;
     }
     clearSeedError();
-    render(m[1].toLowerCase(), m[2].toLowerCase()); $("seedin").value = ""; flash(e.target, "Loaded"); showToast("ok", "[ok]", "Seed restored");
+    render(m[1].toLowerCase(), m[2].toLowerCase()); $("seedin").value = ""; flash(e.currentTarget, "Loaded"); showToast("ok", "[ok]", "Seed restored");
   });
   document.addEventListener("keydown", ev => {
     if (document.querySelector("dialog[open]")) return;
     const t = ev.target;
     if (ev.metaKey || ev.ctrlKey || ev.altKey || t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || $("confirm").open) return;
     const k = ev.key.toLowerCase();
+    if (ev.repeat && ["n", "p", "u", "r"].includes(k)) { ev.preventDefault(); return; }
     if (ev.key === "Enter") { if (ev.repeat || /^(BUTTON|A|SUMMARY)$/.test(t.tagName)) return; ev.preventDefault(); copyRow(cursorAt, true); return; }
     if (k === "n") { ev.preventDefault(); render(); revealProfile(); }
     if (k === "p") { ev.preventDefault(); renderPhoto(); }
@@ -1375,8 +1493,10 @@ try {
   syncSeg();
   $("undo").disabled = !history.length; renderRecent();
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem("currentIdentity") || "null"); } catch (_) {}
-  if (saved && saved.current && typeof saved.current.firstName === "string") restore(saved); else render();   // a name edited to empty is still an identity
+  try { saved = JSON.parse(localStorage.getItem("currentIdentity") || "null"); }
+  catch (_) { warnStorage(); }
+  if (saved && !validSnapshot(saved)) { warnStorage(); saved = null; }
+  if (saved) restore(saved); else render();   // a name edited to empty is still an identity
 })();
 </script>
 </body>

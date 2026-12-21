@@ -17,11 +17,13 @@ Use fictional data to lay out a profile page, populate a demo or check how a for
 4. Choose **Copy** next to a value. The progress indicator counts the fields you have copied for this profile.
 5. Choose **Export** for the whole example. Review the site, notes and seed before sharing a file. These are included in exports.
 
+For a long value, select its field and use the arrow keys to see the entire entry. **Copy** and the export actions include the complete value.
+
 **Rules** opens the settings for a particular field. **Settings** opens all options. On narrow screens, **Avatar & seed** reveals the illustration and restore controls.
 
 ## Choose an avatar
 
-Select the picture on the profile card or choose **Browse** under **Avatar & seed**. Each preview uses the same profile and avatar seed.
+The chooser keeps your current avatar until you apply another one. Select the picture on the profile card or choose **Browse** under **Avatar & seed**. Each preview uses the same profile and avatar seed.
 
 | Style | What you’ll see |
 | --- | --- |
@@ -64,6 +66,7 @@ With focus outside an editable field, use the following shortcuts. Buttons and l
 
 - **Recent** lists up to ten profiles replaced in this browser. Restoring one puts the current profile back in the list. Recent and Undo restore a saved profile’s illustration style along with its seed.
 - The app uses local browser storage for the current profile, recent profiles, used names and settings. Anyone with access to this browser profile can read them. Browser cleanup or a private window can discard them.
+- If the browser blocks storage or an earlier profile can’t be read, a warning appears. You can still work in the current tab. Save your example before leaving it. Identity Gen leaves an unreadable profile in place until you choose Reset.
 - **Reset Identity Gen** asks for confirmation before it clears this app’s saved information. Other apps, the shared color theme and files you exported stay intact.
 - All illustrated avatars work locally. **Photo · online** sends a request to the selected image provider. That provider sees your network address. Select the photo to inspect the crop. Right-click or touch and hold to save the original. Returning to **Illustrated** restores the local artwork.
 

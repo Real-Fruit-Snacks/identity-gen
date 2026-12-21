@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.14.2
+
+- Keep the profile, avatar chooser, settings and copy controls steady as their contents change.
+- Keep every illustration and crop control reachable with large text on a phone.
+- Preserve a field edit when you move to the next action, and ignore late copy feedback for a previous profile.
+- Update the flight of geese in Sunset, Terrain and the profile landscape.
+
 ## 1.14.1
 
 - Keep New identity, Use avatar and the confirmation buttons readable in Windows contrast themes, including on hover and in the offline copy.

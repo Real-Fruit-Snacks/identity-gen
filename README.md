@@ -1,10 +1,12 @@
-# identity-gen
+# Identity Gen
 
 Create fictional profiles and avatars offline
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover-dark.svg">
-  <img src="docs/assets/cover-light.svg" alt="Identity Gen. A pixel portrait on an orange lanyard sits between a line drawing and a flower made in the app." width="100%">
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/assets/cover-light-still.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/cover-dark-still.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/cover-light.svg">
+  <img src="docs/assets/cover-dark.svg" alt="Identity Gen. A pixel portrait on an orange lanyard sits between a line drawing and a flower made in the app." width="100%">
 </picture>
 
 [Open Identity Gen](https://real-fruit-snacks.github.io/identity-gen/) · [Read the guide](docs/USAGE.md)

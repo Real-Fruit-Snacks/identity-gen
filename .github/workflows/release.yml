@@ -125,6 +125,13 @@ jobs:
         working-directory: ${{ env.KIT }}
         shell: cmd
         run: .venv\Scripts\python.exe tests\test_page.py
+      - name: All illustrated avatars and the responsive chooser
+        working-directory: ${{ env.KIT }}
+        shell: pwsh
+        run: |
+          .venv\Scripts\python.exe tests\test_avatars.py
+          if ($LASTEXITCODE) { exit 1 }
+          .venv\Scripts\python.exe tests\test_layout.py
       - name: Release index.html, built in the kit and opened from disk (Chromium)
         working-directory: ${{ env.KIT }}
         shell: pwsh
@@ -175,6 +182,8 @@ jobs:
           ) >> $env:GITHUB_ENV
       - name: Open the release index.html from disk
         run: python tests/test_download.py "${{ runner.temp }}\assets\index.html" --browsers chromium,firefox
+      - name: Compare all exported avatars with their offline previews
+        run: python tests/test_avatars.py "${{ runner.temp }}\assets\index.html"
 
   publish:
     if: github.ref_type == 'tag'

@@ -7,6 +7,9 @@ on:
 
 # Runners are pinned to ubuntu-24.04: setup-python has no build of the Python in .python-version (3.12.10)
 # for Ubuntu 26.04, which ubuntu-latest now gives.
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-24.04
@@ -18,6 +21,8 @@ jobs:
       - run: pip install -r tests/requirements.txt
       - run: python -m playwright install --with-deps chromium
       - run: python tests/test_page.py
+      - run: python tests/test_avatars.py
+      - run: python tests/test_layout.py
 
   art:
     # The profile gallery is the page's own output for six seeds. Fail if docs/assets/deck-*.svg no longer match
@@ -47,3 +52,4 @@ jobs:
       - run: python tools/build-pages.py
       - run: cmp dist/index.html dist/pages/download/index.html
       - run: python tests/test_download.py dist/index.html --browsers chromium,firefox
+      - run: python tests/test_avatars.py dist/index.html

@@ -277,6 +277,8 @@ def covers(cards):
             (work / f"profiles-{theme}.svg").write_text(sky + artwork(cards, theme == "light"), encoding="utf8")
         subprocess.run([sys.executable, "-X", "utf8", str(kit / "tools/make-cover.py"),
                         str(work / "cover.toml"), "--out", str(work)], check=True)
+        for theme in ("dark", "light"):
+            shutil.copyfile(work / f"cover-{theme}.png", Path(OUT, f"cover-{theme}-still.png"))
         for name in ("cover-dark.svg", "cover-light.svg", "social-dark.png"):
             shutil.copyfile(work / name, Path(OUT, name))
 
@@ -289,7 +291,7 @@ def main():
         print("[ok]", output.name)
     if "--cover" in sys.argv:
         covers(cards)
-        print("[ok] Updated the two README covers and the social card")
+        print("[ok] Updated the README covers, stills and social card")
 
 
 if __name__ == "__main__":

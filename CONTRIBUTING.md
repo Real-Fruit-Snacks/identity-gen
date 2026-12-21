@@ -12,18 +12,31 @@ Use Python 3.12 in a virtual environment. The exact CI version is in [.python-ve
 python -m pip install -r tests/requirements.txt -r docs/art/requirements.txt
 python -m playwright install chromium firefox
 python tests/test_page.py
+python tests/test_layout.py
+python tests/test_avatars.py
 python tools/build-standalone.py
 python tests/test_download.py
+python tests/test_avatars.py dist/index.html
 python tools/build-pages.py
 python docs/art/make-deck.py
 git diff --exit-code -- docs/assets/deck-dark.svg docs/assets/deck-light.svg
 ```
 
+The layout check exercises both small and large screens, text up to 200%, delayed copy and unreadable storage. The avatar check selects all 14 illustrations, tries both preview crops, compares every PNG pixel with its preview and verifies the saved style after reload.
+
 The download test opens the portable HTML from disk with network access blocked. The Pages builder copies a fixed list of app resources and puts the same portable file in `dist/pages/download/`. Only `dist/pages/` is deployed.
 
 ## Artwork
 
-The gallery renders six sample seeds using the app itself. If a change affects those profiles, review both images and commit any intended changes. To render the README covers and social image, install `resvg-py`, set `RFS_BRAND_ROOT` to a local [brand kit](https://github.com/Real-Fruit-Snacks/rfs-brand) checkout, and run `python docs/art/make-deck.py --cover`.
+The gallery renders six sample seeds using the app itself. If a change affects those profiles, review both images and commit any intended changes. To render the README covers and social image, install `resvg-py`, set `RFS_BRAND_ROOT` to a local [brand kit v3.3.2](https://github.com/Real-Fruit-Snacks/rfs-brand/tree/v3.3.2) checkout, and run `python docs/art/make-deck.py --cover`.
+
+The profile card uses the two static Afterglow illustrations from the same kit. The following commands reproduce the 900 × 450 WebP images from its PNGs. Run them in PowerShell with FFmpeg on your path.
+
+```powershell
+foreach ($mode in 'dark', 'light') {
+  ffmpeg -i "$env:RFS_BRAND_ROOT/docs/assets/afterglow-$mode-static.png" -vf scale=900:450:flags=lanczos -codec:v libwebp -quality 93 -compression_level 6 -frames:v 1 "assets/afterglow-$mode.webp"
+}
+```
 
 The profile, gallery and PNG export share [one drawing function](assets/avatars.js). When changing a style, compare the square and circular views, check a saved PNG and load the same seed again. Keep the full square opaque.
 
@@ -41,4 +54,4 @@ The script installs wheels into a local virtual environment and checks the inclu
 
 ## Releases
 
-Keep the version in `index.html`, `sw.js` and the newest changelog heading in sync. A manual **Release** workflow run checks the portable file and Windows kit without publishing. A matching version tag on the reviewed main commit runs the checks and publishes the HTML, ZIP and SHA-256 checksums.
+Keep the app version, resource cache keys, service worker and newest changelog heading in sync. A manual **Release** workflow run checks the portable file and Windows kit without publishing. A matching version tag on the reviewed main commit runs the checks and publishes the HTML, ZIP and SHA-256 checksums if no maintainer release already exists.

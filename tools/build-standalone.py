@@ -24,6 +24,8 @@ def data_url(path, mime):
 
 
 def build(src):
+    # Cache keys are only needed by the hosted app.
+    src = re.sub(r'("assets/[\w.-]+\.(?:css|js))\?v=[\d.]+(?=")', r'\1', src)
     out, fonts = re.subn(
         r'url\("fonts/([A-Za-z0-9-]+\.woff2)"\)',
         lambda m: 'url("%s")' % data_url(os.path.join(ROOT, "fonts", m.group(1)), "font/woff2"),
@@ -66,7 +68,9 @@ def build(src):
         css = (assets / name).read_text(encoding="utf-8")
         for theme in ("dark", "light"):
             image = "afterglow-%s.webp" % theme
-            css = css.replace('url("' + image + '")', 'url("' + data_url(assets / image, "image/webp") + '")')
+            marker = 'url("' + image
+            if marker in css:
+                css = re.sub(re.escape(marker) + r'(?:\?v=[\d.]+)?"\)', 'url("' + data_url(assets / image, "image/webp") + '")', css)
         out = out.replace(tag, "<style>\n" + css + "</style>")
     for name in ("illustrations.js", "avatars.js", "rfs-motion.js"):
         script = (assets / name).read_text(encoding="utf-8")
@@ -74,13 +78,9 @@ def build(src):
             sys.exit("Unexpected script end in " + name)
         pattern = r'<script src="assets/' + re.escape(name) + r'"(?: defer)?></script>'
         inline = "<script>\n" + script + "\n</script>"
-        # The local illustration library runs before the app. The motion script
-        # is deferred on the web, so move it to the end of the portable page.
-        out, count = re.subn(pattern, lambda _: inline if name != "rfs-motion.js" else "", out)
+        out, count = re.subn(pattern, lambda _: inline, out)
         if count != 1:
             sys.exit("Missing script " + name)
-        if name == "rfs-motion.js":
-            out = out.replace("</body>", inline + "\n</body>")
 
     with open(os.path.join(ROOT, "fonts", "OFL.txt"), encoding="utf-8") as f:
         ofl = f.read().strip()

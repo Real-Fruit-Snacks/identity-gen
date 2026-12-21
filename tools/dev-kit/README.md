@@ -35,8 +35,11 @@ Not included: Python; Firefox (`tests/test_download.py` also checks the release 
 
    ```powershell
    .venv\Scripts\python.exe tests\test_page.py
+   .venv\Scripts\python.exe tests\test_layout.py
+   .venv\Scripts\python.exe tests\test_avatars.py
    .venv\Scripts\python.exe tools\build-standalone.py
    .venv\Scripts\python.exe tests\test_download.py --browsers chromium
+   .venv\Scripts\python.exe tests\test_avatars.py dist\index.html
    .venv\Scripts\python.exe docs\art\make-deck.py
    ```
 
