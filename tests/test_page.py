@@ -116,7 +116,7 @@ with sync_playwright() as p:
 
     page.click("#themebtn")
     try:   # the switch runs inside a view transition, so it can land a frame after the click
-        page.wait_for_function("document.documentElement.getAttribute('data-theme') === 'light'", timeout=2000)
+        page.wait_for_function("() => document.documentElement.getAttribute('data-theme') === 'light'", timeout=2000)
     except Exception:
         pass
     check("theme toggle sets data-theme", page.evaluate("document.documentElement.getAttribute('data-theme')") == "light")
@@ -208,7 +208,7 @@ with sync_playwright() as p:
     def clip(pg, button):   # what an export button puts on the clipboard
         pg.evaluate("navigator.clipboard.writeText = async t => { window.__clip = t; }")
         pg.click(button)
-        pg.wait_for_function("window.__clip !== undefined")
+        pg.wait_for_function("() => window.__clip !== undefined")
         return pg.evaluate("window.__clip")
 
     pg = fresh()
@@ -388,7 +388,7 @@ with sync_playwright() as p:
     pg.route("https://thispersondoesnotexist.com/**", lambda route: route.fulfill(
         path=ROOT / "assets/afterglow-light.webp", content_type="image/webp"))
     pg.click("[data-style=real]")
-    pg.wait_for_function("document.querySelector('#photo img')?.naturalWidth > 0")
+    pg.wait_for_function("() => document.querySelector('#photo img')?.naturalWidth > 0")
     check("the security policy allows the online photo", True)
     pg.click("[data-style=local]")
     pg.click("#reset")
