@@ -34,8 +34,9 @@ self.addEventListener("message", event => {
   if (event.data === "SKIP_WAITING") self.skipWaiting();
 });
 
-// Only cache the assets listed above. Never turn an offline image, script or
-// neighboring application request into an HTML response.
+// Only serve the assets listed above. Never turn an offline image, script or
+// neighboring application request into an HTML response. The cache is filled once, on install: a page
+// saved from a later release would open offline with this release's scripts.
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -48,13 +49,8 @@ self.addEventListener("fetch", event => {
     let response;
     try {
       response = await fetch(request);
-      if (response.ok) {
-        if (!new URL(request.url).search) {
-          try { await cache.put(url.href, response.clone()); } catch { /* Keep serving if storage is full. */ }
-        }
-        return response;
-      }
-    } catch { /* Fall back to the last successful response. */ }
+      if (response.ok) return response;
+    } catch { /* Fall back to the installed copy. */ }
     return await cache.match(url.href) || response || Response.error();
   })());
 });

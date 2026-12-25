@@ -346,6 +346,19 @@ with sync_playwright() as p:
     pg.wait_for_selector("#name:not(:empty)")
     check("an update on the first visit reloads and keeps the profile",
           pg.text_content("#seedview") == before_update and not pg.is_visible("#reloadbtn"))
+    # A later release is seen online but not accepted. Offline, the page must still match the scripts saved with it.
+    # Each file carries its release in a comment, so one built for another release shows up in the page that runs it.
+    originals = {name: (public / name).read_bytes() for name in ("index.html", "assets/avatars.js")}
+    def publish(release):
+        for name, note in (("index.html", b"\n<!-- release %s -->"), ("assets/avatars.js", b"\nwindow.assetRelease = '%s';")):
+            (public / name).write_bytes(originals[name].replace(v_page.encode(), release) + note % release)
+    ran = """() => [document.lastChild.textContent.match(/release ([\\d.]+)/)?.[1] || document.body.lastChild?.textContent.match(/release ([\\d.]+)/)?.[1],
+        window.assetRelease]"""
+    publish(b"9.9.9")
+    pg.wait_for_timeout(1100)   # a new file date, or the browser is told nothing changed
+    pg.goto(pg.url.split("#")[0])
+    pg.wait_for_selector("#name:not(:empty)")
+    check("a later release loads whole while online", pg.evaluate(ran) == ["9.9.9", "9.9.9"])
     failing["page"] = True
     pg.reload()
     pg.wait_for_timeout(500)
@@ -354,6 +367,9 @@ with sync_playwright() as p:
     pg.reload()
     pg.wait_for_timeout(300)
     check("offline after a server error, the service worker still has the page", pg.locator("#name").count() == 1)
+    check("offline, the page and its scripts come from the same release", pg.evaluate(ran) == [None, None])
+    for name, data in originals.items():
+        (public / name).write_bytes(data)
     with pg.expect_download(timeout=10000) as saved:
         pg.click("#offline")
     check("offline download uses the packaged HTML",
