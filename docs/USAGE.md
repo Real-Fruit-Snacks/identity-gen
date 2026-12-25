@@ -46,7 +46,9 @@ Select **Illustrated**, choose **Pixel** and load this public example with the d
 881ed162ae2eb154-c7a2ea20b2f14c94
 ```
 
-The result is Wren Elliott. The two halves of the seed identify the generated fields and the illustration. To repeat a result, keep the same generation settings, illustration style and app version. A seed cannot recover edits, added fields, notes or a remote photo. Export a copy when those details matter.
+The result is Wren Elliott. The two halves of the seed identify the generated fields and the illustration. To repeat a result, keep the same generation settings, illustration style and app version. A seed cannot recover the password, PIN, edits, added fields, notes or a remote photo. Export a copy when those details matter.
+
+Every profile gets its password and PIN from the browser’s secure random source, so nobody can work them out from the other fields or the seed. Versions up to 1.14.2 drew them from the seed. Undo, Recent and a refresh keep the password saved with a profile, including one made by an older version. Use the circular arrow on the Password and PIN rows to replace them. If you only kept the seed of an older profile, open it in the version that created it to see its original password.
 
 ## Keyboard controls
 

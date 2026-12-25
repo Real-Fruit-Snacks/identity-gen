@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Security:** Passwords and PINs now come from the browser’s secure random source. Earlier versions drew them from the profile’s seed, so someone who saw a profile’s name and username could work them out. If you used one of those passwords or PINs anywhere, change it. Saved profiles keep theirs until you use the circular arrow on the Password and PIN rows.
+- Loading a seed restores the same fields and avatar as before with a new password and PIN. Export a profile to keep its password.
+
 ## 1.14.2
 
 - Keep the profile, avatar chooser, settings and copy controls steady as their contents change.

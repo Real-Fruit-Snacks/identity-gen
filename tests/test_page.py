@@ -231,6 +231,34 @@ with sync_playwright() as p:
     check("a loaded seed's avatar survives reload", pg.inner_html("#photo svg") == avatar)
     pg.context.close()
 
+    # Anyone who sees a name and username can work out the seed of the visible fields. Even the seed itself must not
+    # lead to the password or PIN, in either password mode.
+    def shown(pg):
+        return dict(pg.evaluate("""() => [...document.querySelectorAll('.r')].map(r => [r.querySelector('.field-name').textContent,
+            [...r.querySelector('.field-value').childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('')])"""))
+
+    def load(pg, seed):
+        pg.fill("#seedin", seed)
+        pg.click("#loadseed")
+        return shown(pg)
+
+    for mode in ("#pwModePhrase", "#pwModeChars"):
+        pg = fresh()
+        pg.click(mode)
+        pg.click("#new")
+        made, seed = shown(pg), pg.text_content("#seedview")
+        runs = [made] + [load(pg, seed) for _ in range(4)]
+        secrets = [(r.pop("Password"), r.pop("PIN")) for r in runs]
+        check(f"a seed repeats every visible field ({mode})", len(made) == 19 and all(r == made for r in runs))
+        check(f"a password can't be reproduced from the visible fields or the seed ({mode})", len({pw for pw, _ in secrets}) == 5)
+        check(f"a PIN can't be reproduced from the visible fields or the seed ({mode})", len({pin for _, pin in secrets}) > 1)
+        pg.click("#undo")
+        check(f"undo keeps the saved password and PIN ({mode})", (val(pg, "Password"), val(pg, "PIN")) == secrets[3])
+        pg.reload()
+        pg.wait_for_timeout(300)
+        check(f"reload keeps the saved password and PIN ({mode})", (val(pg, "Password"), val(pg, "PIN")) == secrets[3])
+        pg.context.close()
+
     stored = lambda pg, key, empty: json.loads(pg.evaluate(f"localStorage.getItem('{key}') || '{empty}'"))
     pg = fresh()
     tab = fresh(pg.context)

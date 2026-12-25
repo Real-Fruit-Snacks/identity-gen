@@ -166,7 +166,7 @@ try {
         <button class="btn" id="loadseed" type="button">Load</button>
       </div>
       <div class="rfs-panel-stack seed-help">
-        <p id="seed-hint">Use both halves of a seed to restore a generated profile.</p>
+        <p id="seed-hint">Use both halves of a seed to restore a generated profile. The password and PIN will be new.</p>
         <p role="alert" id="seed-error" hidden>Paste the full seed, including the hyphen between its two halves.</p>
       </div>
     </div>
@@ -559,13 +559,16 @@ try {
   };
   const ORDER = ["fullName","gender","birthdate","username","emailLocalPart","password","pin","phone","city","street","occupation","company","language","favoriteColor","hobby","securityAll"];
 
-  // A seed is "identity-photo". The identity half reproduces the fields as first generated;
-  // the photo half reproduces the avatar. Rerolls and edits after that are captured by the exports, not the seed.
+  // A seed is "identity-photo". The identity half reproduces the fields as first generated, except the password and
+  // PIN; the photo half reproduces the avatar. Those two, rerolls and later edits are in the exports, not the seed.
   function identity(idSeed) {
     const id = { country: "United States", seed: idSeed, security: [], custom: [] };
     rand = prng(idSeed);
     for (const k of ORDER) gen[k](id);
     rand = cryptoRand;
+    // A visible name and username are enough to work out the seeded sequence, so the secrets can't come from it.
+    // Their turns in ORDER stay: without them every later field of an existing seed would change.
+    gen.password(id); gen.pin(id);
     return id;
   }
 
@@ -1441,7 +1444,7 @@ try {
       return;
     }
     clearSeedError();
-    render(m[1].toLowerCase(), m[2].toLowerCase()); $("seedin").value = ""; flash(e.currentTarget, "Loaded"); showToast("ok", "[ok]", "Seed restored");
+    render(m[1].toLowerCase(), m[2].toLowerCase()); $("seedin").value = ""; flash(e.currentTarget, "Loaded"); showToast("ok", "[ok]", "Seed restored with a new password and PIN");
   });
   document.addEventListener("keydown", ev => {
     if (document.querySelector("dialog[open]")) return;
