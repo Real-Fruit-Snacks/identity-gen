@@ -114,6 +114,8 @@ OLDER = """async () => {
     if (rows() !== before) throw Error("A new PIN moved the rows");
     fix.click();
     if (rows() !== before || !box.hidden) throw Error("The new password moved the rows");
+    const mark = [...document.querySelectorAll("#recent small")].find(e => e.textContent.includes("older"));
+    if (!mark.clientWidth || mark.scrollWidth > mark.clientWidth) throw Error("Recent cuts off the mark on a copy with older values");
 }"""
 
 

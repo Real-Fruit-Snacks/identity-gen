@@ -1282,7 +1282,7 @@ try {
     const i = walk.findIndex(e => e.id.startsWith(weak[0] + ":"));
     moveCursor(i);
     if (ev.detail === 0) walk[i].btn.focus({ preventScroll: true });
-    showToast("ok", "[ok]", `New ${secretNames(weak)}. Undo brings back the old.`);
+    showToast("ok", "[ok]", `New ${secretNames(weak)}. Recent keeps the old.`);
   });
   addEventListener("resize", () => placeCursor(false));
   if (document.fonts) document.fonts.ready.then(() => placeCursor(false));
@@ -1299,16 +1299,17 @@ try {
       const name = document.createElement("span");
       name.textContent = name.title = snap.current.fullName;
       who.append(name);
-      const sm = document.createElement("small"); const weak = weakSecrets(snap.current);
-      sm.textContent = sm.title = [snap.current.username, weak.length && "older " + secretNames(weak), snap.site].filter(Boolean).join(" · "); who.append(sm);
+      const sm = document.createElement("small"); sm.textContent = sm.title = snap.current.username + (snap.site ? " · " + snap.site : ""); who.append(sm);
+      const weak = weakSecrets(snap.current), mark = weak.length ? "older " + secretNames(weak) : "";
+      if (mark) { const old = document.createElement("small"); old.className = "old"; old.textContent = mark; who.append(old); }
       const when = document.createElement("span"); when.className = "when"; const ts = snap.current.createdAt || snap.at; when.textContent = ts ? "created " + new Date(ts).toLocaleString() : "";
       const btn = document.createElement("button"); btn.className = "btn sm"; btn.type = "button"; btn.textContent = "Restore";
-      btn.setAttribute("aria-label", "Restore " + snap.current.fullName);
+      btn.setAttribute("aria-label", "Restore " + snap.current.fullName + (mark && ", " + mark));
       btn.addEventListener("click", () => {
         loadHistory();
         const at = history.findIndex(s => copyId(s) === copyId(snap));
         const picked = at < 0 ? snap : history.splice(at, 1)[0];
-        if (current) keepCurrent();
+        if (current) keepCurrent(11);   // a swap: no other profile has to go
         saveHistory(); restore(picked); revealProfile();
       });
       li.append(who, when, btn); ul.append(li);

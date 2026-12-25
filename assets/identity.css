@@ -184,8 +184,9 @@ h1 { font-size:1.2rem; letter-spacing:-.035em }
 .recent li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; padding:14px 0; border-top:1px solid var(--edge) }
 .recent .when { grid-area:2 / 1 }
 .recent .btn { grid-area:1 / 2 / 3 }
-.recent .who { display:grid; min-width:0; grid-template-rows:auto auto; }
+.recent .who { display:grid; min-width:0 }
 .recent .who small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.recent .who .old { white-space:normal }
 .recent li:last-child { padding-bottom:6px }
 .recent .empty { display:block; color:var(--rfs-mute); font-size:.92rem }
 .recent .who { font-size:1rem; font-weight:700; overflow-wrap:anywhere }
