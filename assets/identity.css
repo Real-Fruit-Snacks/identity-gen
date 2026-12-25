@@ -116,6 +116,12 @@ h1 { font-size:1.2rem; letter-spacing:-.035em }
 .notes textarea { display:block; resize:vertical; min-height:105px }
 .r { display:grid; grid-template-columns:24px minmax(105px, .72fr) minmax(80px,1.55fr) auto; grid-template-areas:"n dt dd act"; gap:12px; align-items:center; padding:8px 18px 8px 24px; min-height:62px; line-height:1.35; font-size:.94rem }
 .r + .r { border-top:1px solid var(--edge) }
+/* Hold each group's place until the script fills it, so the page below doesn't jump. --row is one row's height. */
+.rows > * { --row:3.875rem }
+#account:empty { height:calc(6 * var(--row) + 1.2rem) }
+#core:empty { height:calc(4 * var(--row)) }
+#address:empty { height:calc(5 * var(--row)) }
+#profile:empty { height:calc(6 * var(--row) + 3.2rem) }
 .r .field-name { grid-area:dt; color:var(--rfs-mute); overflow-wrap:anywhere }
 /* The measuring line has the same font as the editable value. Its contents
    cannot be selected, copied or announced. Unusually long edits scroll in place. */
@@ -191,6 +197,7 @@ dialog.rfs-dialog p { margin-block:14px 24px; color:var(--rfs-mute); overflow-wr
 dialog.rfs-dialog .row { justify-content:flex-end }
 @container (max-width:42em) {
   .r { grid-template-columns:24px minmax(0,1fr) auto; grid-template-areas:"n dt act" "n dd act"; gap:3px 10px; min-height:78px; padding:11px 14px }
+  .rows > * { --row:4.875rem }
   .r .field-name { font-size:.86rem }
   .r :is(.field-name,.field-value)[contenteditable],.r .value-slot::before { min-height:0; padding-block:3px }
   .gh { padding-inline:16px }
@@ -200,6 +207,7 @@ dialog.rfs-dialog .row { justify-content:flex-end }
 }
 @container (max-width:31em) {
   .r { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"dt act" "dd dd"; padding:8px 15px 12px; gap:4px 6px }
+  .rows > * { --row:6.17rem }
   .r .value-slot { font-size:1rem }
   .n { display:none }
   .r .act { gap:1px }
@@ -211,6 +219,7 @@ dialog.rfs-dialog .row { justify-content:flex-end }
   .save .row { grid-template-columns:1fr 1fr }
 }
 @container (max-width:22em) {
+  .rows > * { --row:7.6rem }
   .r { grid-template-areas:"dt dt" "dd dd" "act act"; gap:4px }
   .act { justify-content:start }
 }

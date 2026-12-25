@@ -33,6 +33,14 @@ MEASURE = """async () => {
                 throw Error(name + " moved control " + i + " from " + box + " to " + after[i]);
         });
     };
+    // Before the script fills them, the groups already hold about the space they need.
+    if (parseFloat(getComputedStyle(document.documentElement).fontSize) === 16) for (const id of ["account", "core", "address", "profile"]) {
+        const group = $(id), full = group.offsetHeight, rows = [...group.childNodes];
+        group.replaceChildren();
+        const held = group.offsetHeight;
+        group.append(...rows);
+        if (Math.abs(full - held) > 32) throw Error(id + " holds " + held + "px for " + full + "px of fields");
+    }
     if ($("mobile-tools").getAttribute("aria-expanded") === "false") $("mobile-tools").click();
     await frame();
     const initial = profile();
