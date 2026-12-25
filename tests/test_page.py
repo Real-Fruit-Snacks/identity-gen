@@ -259,6 +259,19 @@ with sync_playwright() as p:
         check(f"reload keeps the saved password and PIN ({mode})", (val(pg, "Password"), val(pg, "PIN")) == secrets[3])
         pg.context.close()
 
+    pg = fresh()
+    load(pg, "0123456789abcdef-fedcba9876543210")
+    kept = [val(pg, k) for k in ("Full name", "Username", "Email handle", "City", "ZIP", "Street", "Occupation", "Company", "Hobby")]
+    check("a seed from an earlier version still gives the same fields after the phone number", kept ==
+          ["Morgan Thornton", "pinemoon", "sunny.spruce74", "Charlotte", "28213", "4586 Clover Ter", "Chef", "Evergreen Industries Inc.", "antiques"])
+    phones = {val(pg, "Phone")}
+    for _ in range(40):
+        pg.locator('[aria-label="New phone"]').dispatch_event("click")
+        phones.add(val(pg, "Phone"))
+    check("phone numbers use the 555-0100 to 555-0199 block kept for fiction",
+          len(phones) > 20 and all(re.fullmatch(r"\([2-9]\d\d\) 555-01\d\d", n) and n[1:4] != "555" for n in phones))
+    pg.context.close()
+
     stored = lambda pg, key, empty: json.loads(pg.evaluate(f"localStorage.getItem('{key}') || '{empty}'"))
     pg = fresh()
     tab = fresh(pg.context)
