@@ -31,7 +31,7 @@ curl -fL https://real-fruit-snacks.github.io/identity-gen/download/index.html -o
 Open `identity-gen.html` in a browser. The file includes the app, fonts and illustrations.
 
 - Preview 14 offline illustrations in a square or circle and save a 512 × 512 PNG.
-- Restore a generated profile with its seed and matching settings.
+- Restore a generated profile with its seed and matching settings. The password and PIN will be new.
 - Revisit up to ten recent profiles on this device.
 - Copy text, Markdown or JSON and save text or Markdown files.
 

@@ -6,7 +6,7 @@
 - Loading a seed restores a profile’s fields and avatar with a new password and PIN. Export a profile to keep its password.
 - Phone numbers use 555-0100 to 555-0199, the block kept for fiction, with a real area code, so more forms accept them. A seed from an earlier version gives a different phone number than before. Its other fields are unchanged.
 - Opening the app offline after a new version appears no longer combines the new page with the old scripts. The installed version opens until you choose **Reload**.
-- The first visit downloads about half as much. The Lorelei, Notionists and Open Peeps drawings load when you open **Browse** or use one of those styles. The profile no longer jumps while the page starts.
+- The page opens after about half the download. The Lorelei, Notionists and Open Peeps drawings load when you open **Browse** or use one of those styles. The profile no longer jumps while the page starts.
 - The hosted app and the offline HTML only run their own scripts.
 
 ## 1.14.2
