@@ -21,7 +21,7 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - id: version
         name: Version agrees everywhere, and CHANGELOG.md has its section
         run: |
@@ -35,7 +35,7 @@ jobs:
           grep -q '[^[:space:]]' notes.md || { echo "::error::CHANGELOG.md has no '## $v' section"; exit 1; }
           echo "version=$v" >> "$GITHUB_OUTPUT"
           cat notes.md
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: notes
           path: notes.md
@@ -44,8 +44,8 @@ jobs:
     needs: notes
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version-file: .python-version
       - run: pip install -r tests/requirements.txt
@@ -60,7 +60,7 @@ jobs:
           sums = "".join("%s  %s\n" % (hashlib.sha256(p.read_bytes()).hexdigest(), p.name) for p in files)
           (dist / "SHA256SUMS.txt").write_bytes(sums.encode())
           print(sums + "".join("%s: %.1f MB\n" % (p.name, p.stat().st_size / 1e6) for p in files))
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: assets
           path: dist/
@@ -77,7 +77,7 @@ jobs:
       matrix:
         shell: [powershell, pwsh]   # setup.ps1 in Windows PowerShell 5.1 and in PowerShell 7
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: assets
           path: ${{ runner.temp }}\assets
@@ -91,7 +91,7 @@ jobs:
           $top = @(Get-ChildItem $dest.FullName)
           if ($top.Count -ne 1 -or $top[0].Name -ne $zip.BaseName.Replace('-windows-x64', '')) { throw "expected one folder, got: $($top.Name)" }
           "KIT=$($top[0].FullName)" >> $env:GITHUB_ENV
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version-file: ${{ env.KIT }}\.python-version
       - name: Cut off package registries and the internet for every step after this
@@ -162,13 +162,13 @@ jobs:
     needs: build
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version-file: .python-version
       - run: pip install -r tests/requirements.txt
       - run: python -m playwright install --only-shell chromium firefox
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: assets
           path: ${{ runner.temp }}\assets
@@ -192,11 +192,11 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: assets
           path: assets
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: notes
       - name: Check the sums
