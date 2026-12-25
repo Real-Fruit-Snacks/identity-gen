@@ -24,7 +24,7 @@ git diff --exit-code -- docs/assets/deck-dark.svg docs/assets/deck-light.svg
 
 The layout check exercises both small and large screens, text up to 200%, delayed copy and unreadable storage. The avatar check selects all 14 illustrations, tries both preview crops, compares every PNG pixel with its preview and verifies the saved style after reload.
 
-The download test opens the portable HTML from disk with network access blocked. The Pages builder copies a fixed list of app resources and puts the same portable file in `dist/pages/download/`. Only `dist/pages/` is deployed.
+The download test opens the portable HTML from disk with network access blocked. The Pages builder copies a fixed list of app resources and puts the same portable file in `dist/pages/download/`. Only `dist/pages/` is deployed. Both builds add a content security policy that names the page’s inline scripts by hash. Test script changes in a build as well as in the checkout.
 
 ## Artwork
 

@@ -125,6 +125,18 @@ with sync_playwright() as p:
         check(tag + "seed shown", bool((page.text_content("#seedview") or "").strip()))
         check(tag + "footer shows the version", (page.text_content("#ver") or "").startswith("v"))
 
+        ran = page.evaluate("""async () => {
+            const allowed = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || "";
+            const div = document.createElement("div");
+            div.innerHTML = '<svg><image href="data:," onerror="window.injected = 1"/></svg><img src="data:," onerror="window.injected = 1">';
+            document.body.append(div);
+            await new Promise(done => setTimeout(done, 200));
+            div.remove();
+            return [window.injected ?? null, /script-src (?!.*'unsafe-inline')/.test(allowed.split("; ").find(p => p.startsWith("script-src")) || "")];
+        }""")
+        check(tag + "security policy stops injected scripts", ran == [None, True])
+        console = [line for line in console if "injected" not in line and "inline event handler" not in line and "script-src-attr" not in line]
+
         check(tag + "no service worker", page.evaluate("() => !navigator.serviceWorker || !navigator.serviceWorker.controller"))
         check(tag + "no update notice", not page.locator("#update.show").count())
         check(tag + "no page errors", not errors)

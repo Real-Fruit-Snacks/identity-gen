@@ -5,6 +5,8 @@
 - **Security:** Passwords and PINs now come from the browser’s secure random source. Earlier versions drew them from the profile’s seed, so someone who saw a profile’s name and username could work them out. If you used one of those passwords or PINs anywhere, change it. Saved profiles keep theirs until you use the circular arrow on the Password and PIN rows.
 - Loading a seed restores the same fields and avatar as before with a new password and PIN. Export a profile to keep its password.
 - Opening the app offline after a new version appears no longer combines the new page with the old scripts. The installed version opens until you choose **Reload**.
+- The first visit downloads about half as much. The Lorelei, Notionists and Open Peeps drawings load when you open **Browse** or use one of those styles. The profile no longer jumps while the page starts.
+- The hosted app and the offline HTML only run their own scripts.
 
 ## 1.14.2
 

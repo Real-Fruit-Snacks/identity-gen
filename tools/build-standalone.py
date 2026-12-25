@@ -10,6 +10,7 @@ tests/test_download.py checks the result opened from file:// with the network bl
 """
 import argparse
 import base64
+import hashlib
 import os
 import re
 import sys
@@ -21,6 +22,28 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def data_url(path, mime):
     with open(path, "rb") as f:
         return "data:%s;base64,%s" % (mime, base64.b64encode(f.read()).decode("ascii"))
+
+
+def add_policy(html, hosted):
+    """Name the page's own inline scripts by hash, so anything else that slips into it can't run.
+
+    The builds add this, because the hashes change with every edit and a checkout opens index.html as it is.
+    Styles stay open: some illustrations carry style attributes. Images stay open for the online photo, whose
+    address the user picks.
+    """
+    scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+    hashes = " ".join("'sha256-%s'" % base64.b64encode(hashlib.sha256(s.encode("utf-8")).digest()).decode("ascii")
+                      for s in scripts)
+    own = "'self' " if hosted else ""
+    rules = ["default-src 'none'", "script-src " + own + hashes, "style-src " + own + "'unsafe-inline'",
+             "img-src " + own + "data: blob: https: http:", "font-src " + (own.strip() or "data:"),
+             "base-uri 'none'", "form-action 'none'"]
+    if hosted:
+        rules += ["connect-src 'self'", "manifest-src 'self'", "worker-src 'self'"]
+    charset = '<meta charset="utf-8">\n'
+    if html.count(charset) != 1 or not scripts:
+        sys.exit("index.html has no place for the security policy")
+    return html.replace(charset, charset + '<meta http-equiv="Content-Security-Policy" content="%s">\n' % "; ".join(rules))
 
 
 def build(src):
@@ -98,7 +121,7 @@ def build(src):
     left = re.findall(r'(?:src|href)="(?!data:|https?:|#|mailto:)[^"]+"|url\("(?!data:|#)[^"]+"\)', out)
     if left:
         sys.exit("index.html still loads files by relative path: %s" % ", ".join(sorted(set(left))))
-    return out
+    return add_policy(out, hosted=False)
 
 
 def main():

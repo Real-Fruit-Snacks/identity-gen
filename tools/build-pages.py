@@ -1,6 +1,7 @@
 """Publish only the Identity Gen web app and its portable download."""
 import json
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -27,6 +28,9 @@ def build(dest):
         target = dest / path
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / path, target)
+    add_policy = runpy.run_path(str(ROOT / "tools" / "build-standalone.py"))["add_policy"]
+    page = (ROOT / "index.html").read_text(encoding="utf-8")
+    (dest / "index.html").write_text(add_policy(page, hosted=True), encoding="utf-8", newline="\n")
     subprocess.run([sys.executable, str(ROOT / "tools" / "build-standalone.py"),
                     "--out", str(dest / "download")], check=True)
     print(f"[ok] Staged {len(paths) + 1} files in {dest}")

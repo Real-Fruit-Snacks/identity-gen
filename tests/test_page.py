@@ -304,6 +304,10 @@ with sync_playwright() as p:
             super().__init__(*a, directory=str(public), **k)
         def log_message(self, *a):
             pass
+        def end_headers(self):
+            # Without this a slow run may reuse the page it already has instead of seeing the later release.
+            self.send_header("Cache-Control", "no-cache")
+            super().end_headers()
         def do_GET(self):
             asked.append(self.path.split("?")[0])
             # The test replaces the worker within a single HTTP date tick.
@@ -325,6 +329,8 @@ with sync_playwright() as p:
     ctx = browser.new_context(service_workers="block", viewport={"width": 1280, "height": 900})
     pg = ctx.new_page()
     pg.on("pageerror", lambda e: errors.append(str(e)))
+    blocked = []
+    pg.on("console", lambda m: blocked.append(m.text) if "Content Security Policy" in m.text else None)
     drawn = lambda: pg.locator("#photo svg metadata", has_text="Lorelei").count() == 1
     pg.goto(home)
     pg.wait_for_selector("#photo svg")
@@ -364,6 +370,32 @@ with sync_playwright() as p:
     pg.click("#newphoto")
     pg.wait_for_selector("#photo:not([aria-busy]) svg")
     check("the library is asked for again after a failure", drawn())
+
+    # The published page names its own scripts, so markup that slips into it can't run or send anything.
+    pg.route("https://thispersondoesnotexist.com/**", lambda route: route.fulfill(
+        path=ROOT / "assets/afterglow-light.webp", content_type="image/webp"))
+    pg.click("[data-style=real]")
+    pg.wait_for_function("document.querySelector('#photo img')?.naturalWidth > 0")
+    check("the security policy allows the online photo", True)
+    pg.click("[data-style=local]")
+    pg.click("#reset")
+    pg.click("#confirm [value=cancel]")
+    pg.click("#dlmd")
+    check("the security policy allows everything the page does", not blocked)
+    ran = pg.evaluate("""async () => {
+        const div = document.createElement("div");
+        div.innerHTML = '<img src="data:," onerror="window.injected = 1"><a href="javascript:window.injected = 2">x</a>';
+        document.body.append(div);
+        div.querySelector("a").click();
+        const script = document.createElement("script");
+        script.textContent = "window.injected = 3";
+        document.body.append(script);
+        const sent = await fetch("https://example.invalid/").then(() => true, () => false);
+        await new Promise(done => setTimeout(done, 200));
+        div.remove();
+        return [window.injected ?? null, sent];
+    }""")
+    check("the security policy stops injected scripts and requests", ran == [None, False] and len(blocked) >= 4)
     ctx.close()
     pg = browser.new_context().new_page()
     pg.on("pageerror", lambda e: errors.append(str(e)))
@@ -400,7 +432,7 @@ with sync_playwright() as p:
     originals = {name: (public / name).read_bytes() for name in ("index.html", "assets/avatars.js")}
     def publish(release):
         for name, note in (("index.html", b"\n<!-- release %s -->"), ("assets/avatars.js", b"\nwindow.assetRelease = '%s';")):
-            (public / name).write_bytes(originals[name].replace(v_page.encode(), release) + note % release)
+            (public / name).write_bytes(originals[name].replace(b"?v=" + v_page.encode(), b"?v=" + release) + note % release)
     ran = """() => [document.lastChild.textContent.match(/release ([\\d.]+)/)?.[1] || document.body.lastChild?.textContent.match(/release ([\\d.]+)/)?.[1],
         window.assetRelease]"""
     publish(b"9.9.9")
