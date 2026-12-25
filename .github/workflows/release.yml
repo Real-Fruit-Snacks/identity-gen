@@ -7,6 +7,9 @@ name: Release
 #   index.html                                 the page with its fonts and icon built in (tools/build-standalone.py)
 #   identity-gen-X.Y.Z-dev-windows-x64.zip     the offline dev kit (tools/build-dev-kit.py)
 #   SHA256SUMS.txt                             a SHA-256 for each of those
+#
+# Every run that passes also signs a record of where these files were built. To check a download against it:
+#   gh attestation verify index.html --repo Real-Fruit-Snacks/identity-gen
 on:
   push:
     tags: ['v*']
@@ -185,9 +188,28 @@ jobs:
       - name: Compare all exported avatars with their offline previews
         run: python tests/test_avatars.py "${{ runner.temp }}\assets\index.html"
 
+  attest:
+    # Also on a manual run, because a maintainer can publish the files from one.
+    needs: [build, kit-offline, download-offline]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: assets
+          path: assets
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            assets/index.html
+            assets/identity-gen-*-dev-windows-x64.zip
+            assets/SHA256SUMS.txt
+
   publish:
     if: github.ref_type == 'tag'
-    needs: [notes, build, kit-offline, download-offline]
+    needs: [notes, attest]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -209,7 +231,15 @@ jobs:
           # A maintainer can publish the checked manual build. Its tag runs these checks again.
           tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
           if grep -Fxq -- "$GITHUB_REF_NAME" <<< "$tags"; then
-            echo "[ok] The release already exists. Preserving its author and files."
+            # Its files stay as they are, but they have to be the ones this tag builds. The kit's ZIP records
+            # file times, so it differs on every build and is only checked against the release's own sums.
+            gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --dir published
+            (cd published && sha256sum -c SHA256SUMS.txt)
+            for name in index.html "$(basename assets/identity-gen-*-dev-windows-x64.zip)"; do
+              grep -Fq -- "  $name" published/SHA256SUMS.txt || { echo "::error::The release's SHA256SUMS.txt has no $name"; exit 1; }
+            done
+            cmp published/index.html assets/index.html || { echo "::error::The release's index.html is not the one this tag builds"; exit 1; }
+            echo "[ok] The release already exists and its files check out. Preserving its author and files."
             exit 0
           fi
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
