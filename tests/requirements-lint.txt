@@ -1,0 +1,2 @@
+# The Python linter CI runs (test.yml). ruff.toml has the rules.
+ruff==0.17.8

@@ -1,0 +1,7 @@
+# Bug-type rules only. The style of the scripts is left alone.
+[lint]
+select = ["E9", "F", "B"]
+
+[lint.per-file-ignores]
+# The browser event handlers only run while the browser they were made for is open.
+"tests/test_download.py" = ["B023"]

@@ -4,6 +4,7 @@ Thumbs.db
 node_modules/
 dist/
 .venv/
+.ruff_cache/
 
 # Local instructions and working files
 AGENTS.md

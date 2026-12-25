@@ -106,7 +106,7 @@ def build(src):
             sys.exit("Unexpected script end in " + name)
         pattern = r'<script src="assets/' + re.escape(name) + r'"(?: defer)?></script>'
         inline = "<script>\n" + script + "\n</script>"
-        out, count = re.subn(pattern, lambda _: inline, out)
+        out, count = re.subn(pattern, lambda _, inline=inline: inline, out)
         if count != 1:
             sys.exit("Missing script " + name)
 

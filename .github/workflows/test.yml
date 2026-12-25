@@ -15,6 +15,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    # Mistakes a linter can see: unused or undeclared names, code that never runs. ruff.toml and biome.json list the rules.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version-file: .python-version
+      - run: pip install -r tests/requirements-lint.txt
+      - run: ruff check .
+      - run: npx --yes @biomejs/biome@2.6.12 lint
+
   test:
     runs-on: ubuntu-24.04
     steps:
