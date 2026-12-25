@@ -67,7 +67,7 @@ With focus outside an editable field, use the following shortcuts. Buttons and l
 ## Storage and privacy
 
 - **Recent** lists up to ten profiles replaced in this browser. Restoring one puts the current profile back in the list. Recent and Undo restore a saved profile’s illustration style along with its seed.
-- The app uses local browser storage for the current profile, recent profiles, used names and settings. Anyone with access to this browser profile can read them. Browser cleanup or a private window can discard them.
+- The app uses local browser storage for the current profile, recent profiles, used names and settings. Anyone with access to this browser profile can read them. So can the other Real-Fruit-Snacks apps on `real-fruit-snacks.github.io`, because a browser gives every page on one address the same storage. Browser cleanup or a private window can discard them.
 - If the browser blocks storage or an earlier profile can’t be read, a warning appears. You can still work in the current tab. Save your example before leaving it. Identity Gen leaves an unreadable profile in place until you choose Reset.
 - **Reset Identity Gen** asks for confirmation before it clears this app’s saved information. Other apps, the shared color theme and files you exported stay intact.
 - All illustrated avatars work locally. **Photo · online** sends a request to the selected image provider. That provider sees your network address. Select the photo to inspect the crop. Right-click or touch and hold to save the original. Returning to **Illustrated** restores the local artwork.
