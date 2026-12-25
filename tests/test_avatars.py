@@ -15,6 +15,7 @@ SEED = "881ed162ae2eb154-c7a2ea20b2f14c94"
 
 def verify_avatar(page, style):
     page.locator("#photo").click()
+    page.wait_for_selector("#avatar-studio:not([aria-busy])")
     button = page.locator(f'[data-avatar="{style}"]')
     button.click()
     preview = page.locator("#studio-preview")

@@ -298,12 +298,14 @@ with sync_playwright() as p:
     public = Path(stage.name)
     runpy.run_path(str(ROOT / "tools" / "build-pages.py"))["build"](public)
     failing = {"page": False}
+    asked = []
     class Site(SimpleHTTPRequestHandler):
         def __init__(self, *a, **k):
             super().__init__(*a, directory=str(public), **k)
         def log_message(self, *a):
             pass
         def do_GET(self):
+            asked.append(self.path.split("?")[0])
             # The test replaces the worker within a single HTTP date tick.
             if self.path == "/sw.js" and "If-Modified-Since" in self.headers:
                 del self.headers["If-Modified-Since"]
@@ -316,6 +318,53 @@ with sync_playwright() as p:
             super().do_GET()
     site = ThreadingHTTPServer(("127.0.0.1", 0), Site)
     threading.Thread(target=site.serve_forever, daemon=True).start()
+
+    # The three character styles share a library that is over half of the page. It loads when one is first shown.
+    library = "/assets/illustrations.js"
+    home = f"http://127.0.0.1:{site.server_address[1]}/index.html"
+    ctx = browser.new_context(service_workers="block", viewport={"width": 1280, "height": 900})
+    pg = ctx.new_page()
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    drawn = lambda: pg.locator("#photo svg metadata", has_text="Lorelei").count() == 1
+    pg.goto(home)
+    pg.wait_for_selector("#photo svg")
+    check("the first load leaves the character library alone", library not in asked)
+    pg.click("#browse")
+    pg.wait_for_selector("#avatar-studio:not([aria-busy])")
+    check("Browse loads the character library once and fills every tile", asked.count(library) == 1 and
+          pg.locator(".art-choice:enabled img[src^='data:image/svg+xml']").count() == 14)
+    pg.click("[data-avatar=lorelei]")
+    pg.click("#studio-use")
+    check("a character style is applied from the gallery", drawn())
+    pg.reload()
+    pg.wait_for_selector("#photo svg")
+    check("a saved character style is drawn after a refresh", drawn() and pg.input_value("#astyle") == "lorelei")
+    pg.select_option("#astyle", "badge")
+    pg.reload()
+    pg.wait_for_selector("#photo svg")
+    with pg.expect_download() as saved:   # straight away, before the library has arrived
+        pg.evaluate("""() => { const s = document.getElementById('astyle'); s.value = 'lorelei';
+            s.dispatchEvent(new Event('change')); document.getElementById('saveimg').click(); }""")
+    early = saved.value.path().read_bytes()
+    pg.wait_for_selector("#photo:not([aria-busy])")
+    with pg.expect_download() as saved:
+        pg.click("#saveimg")
+    check("saving while the library loads gives the chosen style", drawn() and saved.value.path().read_bytes() == early)
+    pg.select_option("#astyle", "badge")
+    pg.reload()
+    pg.route("**/illustrations.js*", lambda route: route.abort())
+    pg.select_option("#astyle", "lorelei")
+    pg.wait_for_selector("#photo:not([aria-busy]) svg")
+    check("without the library the avatar falls back to initials", "Initials" in pg.get_attribute("#photo", "aria-label"))
+    pg.click("#browse")
+    pg.wait_for_selector("#avatar-studio:not([aria-busy])")
+    check("without the library the other 11 styles still work", pg.locator(".art-choice:enabled").count() == 11)
+    pg.keyboard.press("Escape")
+    pg.unroute("**/illustrations.js*")
+    pg.click("#newphoto")
+    pg.wait_for_selector("#photo:not([aria-busy]) svg")
+    check("the library is asked for again after a failure", drawn())
+    ctx.close()
     pg = browser.new_context().new_page()
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.goto(f"http://127.0.0.1:{site.server_address[1]}/manifest.json")

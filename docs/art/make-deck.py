@@ -48,6 +48,7 @@ def capture():
             page.select_option("#astyle", style)
             page.fill("#seedin", seed)
             page.click("#loadseed")
+            page.wait_for_selector("#photo:not([aria-busy]) svg")
             if page.text_content("#seedview") != seed:
                 sys.exit("The app did not load an example seed")
             box, svg = avatar(page.locator("#photo svg").evaluate("e => e.outerHTML"), f"av{index}")

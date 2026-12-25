@@ -59,9 +59,13 @@ MEASURE = """async () => {
     $("src").dispatchEvent(new Event("change"));
     if ($("page-scroll").scrollWidth > $("page-scroll").clientWidth + 1) throw Error("Page is too wide");
     $("photo").click();
+    const drawn = () => $("avatar-studio").hasAttribute("aria-busy") ? frame().then(drawn) : null;
+    const waiting = measure(".proof-frame,.crop,.studio-library,.art-choice,#studio-reroll,#studio-use,#studio-cancel", "avatar-studio");
+    await drawn();
     await Promise.all(all(".art-choice img").map(i => i.decode()));
     const chooser = () => measure(".proof-frame,.crop,.studio-library,.art-choice,#studio-reroll,#studio-use,#studio-cancel", "avatar-studio");
     const positions = chooser();
+    compare(waiting, positions, "loading the character styles");
     for (const button of all(".art-choice,[data-round]")) {
         button.click();
         compare(positions, chooser(), button.textContent);

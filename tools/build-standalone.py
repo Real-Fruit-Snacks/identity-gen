@@ -72,6 +72,11 @@ def build(src):
             if marker in css:
                 css = re.sub(re.escape(marker) + r'(?:\?v=[\d.]+)?"\)', 'url("' + data_url(assets / image, "image/webp") + '")', css)
         out = out.replace(tag, "<style>\n" + css + "</style>")
+    # The hosted page loads the character library when a style needs it. The portable copy has nowhere to load it from.
+    first = '<script src="assets/avatars.js"></script>'
+    if out.count(first) != 1:
+        sys.exit("Missing script avatars.js")
+    out = out.replace(first, '<script src="assets/illustrations.js"></script>\n' + first)
     for name in ("illustrations.js", "avatars.js", "rfs-motion.js"):
         script = (assets / name).read_text(encoding="utf-8")
         if "</script" in script.lower():

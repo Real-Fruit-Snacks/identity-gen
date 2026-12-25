@@ -371,7 +371,6 @@ try {
   </form>
 </dialog>
 
-<script src="assets/illustrations.js?v=1.14.2"></script>
 <script src="assets/avatars.js?v=1.14.2"></script>
 <script src="assets/rfs-motion.js?v=1.14.2"></script>
 <script>
@@ -725,12 +724,32 @@ try {
     variation.textContent = real ? "New photo" : "New avatar";
     imageSize.textContent = real ? "Online" : "512 × 512 px";
   }
+  // Three styles share a drawing library that is over half of the app. It loads when one of them is first shown.
+  // The portable copy has it built in.
+  const needsLibrary = name => ["lorelei", "notionists", "openPeeps"].includes(name) && !window.identityArt;
+  let library = null;
+  function loadLibrary() {
+    return library ||= new Promise(resolve => {
+      const script = document.createElement("script");
+      script.src = "assets/illustrations.js?v=" + VERSION;
+      script.onload = resolve;
+      script.onerror = () => { library = null; script.remove(); resolve(); };   // the next use asks again
+      document.head.append(script);
+    });
+  }
   function avatarArt(name, token) {
     const initial = value => Array.from((value || "").trim())[0] || "";
     const initials = current ? initial(current.firstName) + initial(current.lastName) : "";
     return window.drawAvatar(name, token, initials, kitRate(), prng);
   }
   function renderIllustrated() {
+    if (!needsLibrary(astyle.value)) { paintIllustration(); return; }
+    photo.querySelector("img")?.remove();
+    photo.setAttribute("aria-busy", "true");
+    syncImgTools();
+    loadLibrary().then(() => { if (style === "local") paintIllustration(); });
+  }
+  function paintIllustration() {
     const art = avatarArt(astyle.value, seed);
     const t = document.createElement("template");
     t.innerHTML = art || avatarArt("initials", seed);
@@ -793,16 +812,22 @@ try {
     const label = styleNames.get(value);
     previewTitle.textContent = label;
     preview.alt = label + " avatar preview";
-    preview.src = choices.get(value).firstElementChild.src;
+    const { src } = choices.get(value).firstElementChild;
+    if (src) preview.src = src;
+    else preview.removeAttribute("src");
   }
-  function paintLibrary() {
+  function paintLibrary(complete = !!window.identityArt) {
+    studio.removeAttribute("aria-busy");
     for (const [value, key] of choices) {
       const src = avatarArt(value, draftSeed);
-      key.disabled = !src;
+      key.disabled = complete && !src;
       if (src) key.firstElementChild.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(src);
       else key.firstElementChild.removeAttribute("src");
     }
     selectDraft(choices.get(draftStyle)?.disabled ? "initials" : draftStyle);
+    if (complete) return;
+    studio.setAttribute("aria-busy", "true");
+    loadLibrary().then(() => { if (studio.open && !remotePreview) paintLibrary(true); });
   }
   const crops = studio.querySelectorAll("[data-round]");
   function cropPreview(circle) {
@@ -812,7 +837,7 @@ try {
   for (const key of crops) key.addEventListener("click", () => cropPreview(key.dataset.round === "true"));
 
   function openStudio(event) {
-    if (studio.open || photo.getAttribute("aria-busy") === "true") return;
+    if (studio.open || (style === "real" && photo.getAttribute("aria-busy") === "true")) return;
     returnFocus = event.currentTarget;
     remotePreview = photo.querySelector("img");
     studio.classList.toggle("photo", !!remotePreview);
@@ -919,7 +944,8 @@ try {
       renderIllustrated();
     }
   }
-  function avatarBlob(size = 512) {
+  async function avatarBlob(size = 512) {
+    if (needsLibrary(astyle.value)) await loadLibrary();
     return new Promise((resolve, reject) => {
       const svg = photo.querySelector("svg"); if (!svg) return reject(new Error("no avatar"));
       const src = new XMLSerializer().serializeToString(svg);
