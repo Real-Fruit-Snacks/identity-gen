@@ -48,7 +48,7 @@ Select **Illustrated**, choose **Pixel** and load this public example with the d
 
 The result is Wren Elliott. The two halves of the seed identify the generated fields and the illustration. To repeat a result, keep the same generation settings, illustration style and app version. A seed cannot recover the password, PIN, edits, added fields, notes or a remote photo. Export a copy when those details matter.
 
-Every profile gets its password and PIN from the browser’s secure random source, so nobody can work them out from the other fields or the seed. Versions up to 1.14.2 drew them from the seed. Undo, Recent and a refresh keep the password saved with a profile, including one made by an older version. Such a profile shows a notice below the PIN. Its button makes a new password and PIN and leaves everything else as it is, and **Undo** brings the old ones back. If you use the old ones anywhere, change them there too. If you only kept the seed of an older profile, open it in the version that created it to see its original password.
+Every profile gets its password and PIN from the browser’s secure random source, so nobody can work them out from the other fields or the seed. Versions up to 1.14.2 drew them from the seed. Undo, Recent and a refresh keep the password saved with a profile, including one made by an older version. Such a profile shows a notice below the PIN. Its button makes a new password and PIN and leaves everything else as it is, and **Undo** brings the old ones back. **Recent** keeps the old ones too, as a separate copy marked “older password and PIN”. If the app made the old ones and you use them anywhere, change them there too. If you only kept the seed of an older profile, open it in the version that created it to see its original password.
 
 ## Keyboard controls
 
@@ -66,7 +66,7 @@ With focus outside an editable field, use the following shortcuts. Buttons and l
 
 ## Storage and privacy
 
-- **Recent** lists up to ten profiles replaced in this browser. Restoring one puts the current profile back in the list. Recent and Undo restore a saved profile’s illustration style along with its seed.
+- **Recent** lists up to ten profiles replaced in this browser. Copies of one profile with different passwords or PINs count as one. Restoring one puts the current profile back in the list. Recent and Undo restore a saved profile’s illustration style along with its seed.
 - The app uses local browser storage for the current profile, recent profiles, used names and settings. Anyone with access to this browser profile can read them. So can the other Real-Fruit-Snacks apps on `real-fruit-snacks.github.io`, because a browser gives every page on one address the same storage. Browser cleanup or a private window can discard them.
 - If the browser blocks storage or an earlier profile can’t be read, a warning appears. You can still work in the current tab. Save your example before leaving it. Identity Gen leaves an unreadable profile in place until you choose Reset.
 - **Reset Identity Gen** asks for confirmation before it clears this app’s saved information. Other apps, the shared color theme and files you exported stay intact.

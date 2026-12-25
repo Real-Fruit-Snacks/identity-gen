@@ -540,6 +540,7 @@ with sync_playwright() as p:
     make_old(pg)
     check("an older profile keeps its password and PIN", secrets(pg) == old)
     check("an older profile shows a notice about both", pg.is_visible("#weak") and "password and PIN" in pg.inner_text("#weaktext"))
+    check("the notice does not claim the app made a password that may have been typed", "If the app made them" in pg.inner_text("#weaktext"))
     check("Copy on both rows is described by the notice", pg.locator("#account .cp[aria-describedby=weaktext]").evaluate_all(
         "all => all.map(b => b.getAttribute('aria-label'))") == ["Copy password", "Copy pin"])
     pg.focus("#weakfix")
@@ -573,6 +574,39 @@ with sync_playwright() as p:
     check("a new profile after an older one shows no notice", not pg.is_visible("#weak"))
     pg.click("#recent button >> nth=0")
     check("an older profile restored from Recent shows the notice", pg.is_visible("#weak"))
+    pg.context.close()
+
+    # The old values and every new pair are different copies of one profile: none may replace another.
+    def recent(pg):
+        return [(s["current"]["password"], s["current"]["pin"]) for s in json.loads(pg.evaluate("localStorage.getItem('identityHistory') || '[]'"))]
+
+    pg = fresh()
+    old = secrets(pg)
+    make_old(pg)
+    pg.click("#weakfix")
+    first = secrets(pg)
+    check("Recent tells the copy with the older values from the rest",
+          pg.locator("#recent small", has_text="older password and PIN").count() == 1)
+    pg.click("#recent button")
+    check("Restore brings back the copy with the older values", secrets(pg) == old and recent(pg) == [first])
+    pg.click("#weakfix")
+    second = secrets(pg)
+    pg.click("#new")
+    check("New identity keeps the older values and every new pair", sorted(recent(pg)) == sorted([old, first, second]))
+    pg.context.close()
+
+    pg = fresh()
+    for _ in range(10):
+        pg.click("#new")
+    others = recent(pg)
+    make_old(pg)
+    pg.click("#weakfix")
+    check("the notice's button drops no profile from a full Recent list", len(others) == 10 and recent(pg)[:10] == others)
+    pg.click("#undo")
+    check("Undo then leaves Recent as it was", recent(pg) == others)
+    pg.click("#weakfix")
+    pg.click("#new")
+    check("Recent still ends at ten profiles", len(recent(pg)) == 11 and recent(pg)[:9] == others[1:])
     pg.context.close()
 
     pg = fresh()

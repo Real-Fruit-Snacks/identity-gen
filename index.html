@@ -1270,13 +1270,13 @@ try {
       if (weak.some(key => e.id.startsWith(key + ":"))) e.btn.setAttribute("aria-describedby", "weaktext"); else e.btn.removeAttribute("aria-describedby");
     }
     if (!weak.length) return;
-    $("weaktext").textContent = `An older version made this ${secretNames(weak)}. Someone who sees the name and username may be able to work ${them} out. If you use ${them} anywhere, change ${them} there too.`;
+    $("weaktext").textContent = `An older version saved this ${secretNames(weak)}. If the app made ${them}, someone who sees the name and username may be able to work ${them} out, so change ${them} anywhere you use ${them}.`;
     $("weakfix").textContent = "New " + secretNames(weak);
   }
   $("weakfix").addEventListener("click", ev => {
     const weak = weakSecrets(current);
-    pushHistory();
-    current = structuredClone(current);   // the history keeps the old values
+    pushHistory(11);   // the history keeps the old values, and this profile stays open: no other profile has to go
+    current = structuredClone(current);
     for (const key of weak) gen[key](current);
     renderFields();
     const i = walk.findIndex(e => e.id.startsWith(weak[0] + ":"));
@@ -1299,13 +1299,14 @@ try {
       const name = document.createElement("span");
       name.textContent = name.title = snap.current.fullName;
       who.append(name);
-      const sm = document.createElement("small"); sm.textContent = sm.title = snap.current.username + (snap.site ? " · " + snap.site : ""); who.append(sm);
+      const sm = document.createElement("small"); const weak = weakSecrets(snap.current);
+      sm.textContent = sm.title = [snap.current.username, weak.length && "older " + secretNames(weak), snap.site].filter(Boolean).join(" · "); who.append(sm);
       const when = document.createElement("span"); when.className = "when"; const ts = snap.current.createdAt || snap.at; when.textContent = ts ? "created " + new Date(ts).toLocaleString() : "";
       const btn = document.createElement("button"); btn.className = "btn sm"; btn.type = "button"; btn.textContent = "Restore";
       btn.setAttribute("aria-label", "Restore " + snap.current.fullName);
       btn.addEventListener("click", () => {
         loadHistory();
-        const at = history.findIndex(s => sameIdentity(s.current, snap.current));
+        const at = history.findIndex(s => copyId(s) === copyId(snap));
         const picked = at < 0 ? snap : history.splice(at, 1)[0];
         if (current) keepCurrent();
         saveHistory(); restore(picked); revealProfile();
@@ -1353,14 +1354,19 @@ try {
   }
   loadHistory();
   addEventListener("storage", e => { if (e.key === "identityHistory" || e.key === null) { loadHistory(); showHistory(); } });
-  const sameIdentity = (a, b) => a.seed === b.seed && a.createdAt === b.createdAt;
-  function keepCurrent() {   // another tab may already have put this identity in the history: keep one copy, this one
-    history = history.filter(s => !sameIdentity(s.current, current));
-    history.push(snapshot()); if (history.length > 10) history.shift();
+  const profileId = snap => snap.current.seed + " " + snap.current.createdAt;
+  const copyId = snap => JSON.stringify([profileId(snap), snap.current.password, snap.current.pin]);
+  // Another tab may already have put this profile in the history: keep one copy, this one.
+  // A copy with another password or PIN stays, because those may be in use. It does not count towards the limit.
+  function keepCurrent(limit = 10) {
+    const mine = snapshot();
+    history = history.filter(s => copyId(s) !== copyId(mine));
+    history.push(mine);
+    while (new Set(history.map(profileId)).size > limit) history.shift();
   }
-  function pushHistory() {
+  function pushHistory(limit) {
     if (!current) return;
-    loadHistory(); keepCurrent(); saveHistory();
+    loadHistory(); keepCurrent(limit); saveHistory();
   }
   function restore(snap) {
     current = snap.current; seed = snap.seed || hex(8);
