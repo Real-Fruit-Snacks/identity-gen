@@ -201,6 +201,10 @@ try {
       <div id="security"></div>
       <p class="gh-hint" id="sechint">Add a question to include a fictional answer.</p>
     </div>
+    <div class="rfs-callout is-warn" id="weak" hidden>
+      <strong>Warning</strong><span id="weaktext"></span>
+      <div><button class="btn sm" type="button" id="weakfix"></button></div>
+    </div>
     <div class="gh"><h3 class="label"><label for="notes">Notes</label></h3></div>
     <div class="notes">
       <textarea class="field" id="notes" placeholder="Add context for this example. Notes appear in every export. Keep private information out."></textarea>
@@ -455,6 +459,10 @@ try {
 
   // ---------- identity ----------
   const ICON = '<svg class="ico" width="18" height="18" aria-hidden="true"><use href="#rfs-i-refresh"/></svg>';
+  // Versions up to 1.14.2 drew the password and PIN from the seed and saved profiles without this mark. No older version
+  // adds it, so a saved profile without it may have a password or PIN that can be worked out.
+  function markSecure(id, key) { id._secure = { ...id._secure, [key]: true }; }
+  const weakSecrets = id => ["password", "pin"].filter(key => !id._secure?.[key]);
   const gen = {
     firstName: id => { id.firstName = pick(first); derive(id); },
     lastName:  id => { id.lastName = pick(last); derive(id); },
@@ -469,8 +477,8 @@ try {
     },
     username:  id => { id.username = unique("username", () => handle(pick(["an","an_n","a_n","na","an.n","ann"]))); },
     emailLocalPart: id => { id.emailLocalPart = unique("email", () => handle(pick(["a.n","a.nn","an","an_n","a_n","na","ann"]))); },
-    password:  id => { id.password = password(); },
-    pin:       id => { id.pin = String(1000 + rnd(9000)); },
+    password:  id => { id.password = password(); if (rand === cryptoRand) markSecure(id, "password"); },
+    pin:       id => { id.pin = String(1000 + rnd(9000)); if (rand === cryptoRand) markSecure(id, "pin"); },
     // 555-0100 to 555-0199 is kept for fiction in every area code. The last draw keeps the later fields of a seed as they were.
     phone:     id => { id.phone = `(${pick(areaCodes)}) 555-01${pad(rnd(100))}`; rnd(100); },
     street:    id => { id.street = `${100 + rnd(9800)} ${pick(streets)} ${pick(streetTypes)}`; },
@@ -1039,6 +1047,7 @@ try {
       else if (opts.key === "city" && label === "State") current.state = text;
       else if (opts.field) current[opts.field] = text;
       else current[opts.key] = text;
+      if (opts.key === "password" || opts.key === "pin") { markSecure(current, opts.key); paintWeak(true); }   // now the user's own value
       // Keep the next click or Tab target alive while the editor blurs.
       for (const item of walk) {
         item.writeValue(item.text());
@@ -1244,8 +1253,37 @@ try {
       for (const [label, value, opts] of rows) row(dl, label, value, opts);
     }
     walk.forEach((e, k) => { e.n.textContent = String(k + 1).padStart(2, "0"); paintRow(e); });
+    walk.find(e => e.id === "pin:PIN").el.after(weakBox);
+    paintWeak();
     refreshProfile();
   }
+  // The notice under a password and PIN from an older version. They are never replaced unasked: they may be in use.
+  const weakBox = $("weak");
+  const secretNames = keys => keys.map(key => key === "pin" ? "PIN" : "password").join(" and ");
+  function paintWeak(hold) {
+    const weak = weakSecrets(current), them = weak.length > 1 ? "them" : "it";
+    // After an edit the box keeps its size until the next render, so the button being clicked doesn't move away.
+    weakBox.style.minHeight = hold ? weakBox.offsetHeight + "px" : "";
+    weakBox.style.visibility = weak.length ? "" : "hidden";
+    if (!hold) weakBox.hidden = !weak.length;
+    for (const e of walk) {
+      if (weak.some(key => e.id.startsWith(key + ":"))) e.btn.setAttribute("aria-describedby", "weaktext"); else e.btn.removeAttribute("aria-describedby");
+    }
+    if (!weak.length) return;
+    $("weaktext").textContent = `An older version made this ${secretNames(weak)}. Someone who sees the name and username may be able to work ${them} out. If you use ${them} anywhere, change ${them} there too.`;
+    $("weakfix").textContent = "New " + secretNames(weak);
+  }
+  $("weakfix").addEventListener("click", ev => {
+    const weak = weakSecrets(current);
+    pushHistory();
+    current = structuredClone(current);   // the history keeps the old values
+    for (const key of weak) gen[key](current);
+    renderFields();
+    const i = walk.findIndex(e => e.id.startsWith(weak[0] + ":"));
+    moveCursor(i);
+    if (ev.detail === 0) walk[i].btn.focus({ preventScroll: true });
+    showToast("ok", "[ok]", `New ${secretNames(weak)}. Undo brings back the old.`);
+  });
   addEventListener("resize", () => placeCursor(false));
   if (document.fonts) document.fonts.ready.then(() => placeCursor(false));
   if (window.ResizeObserver) new ResizeObserver(() => placeCursor(false)).observe($("rows"));
@@ -1385,7 +1423,7 @@ try {
     return lines.join("\n");
   }
   // meta() goes first to keep the key order, and its seed (identity-photo) replaces the identity half from current.
-  function asJSON() { const m = meta(), c = { ...m, ...current, seed: m.seed }; delete c._displayFmt; delete c._bioFmt; return JSON.stringify(c, null, 2); }
+  function asJSON() { const m = meta(), c = { ...m, ...current, seed: m.seed }; delete c._displayFmt; delete c._bioFmt; delete c._secure; return JSON.stringify(c, null, 2); }
   function download(blob, name) {
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);

@@ -116,6 +116,10 @@ h1 { font-size:1.2rem; letter-spacing:-.035em }
 .notes textarea { display:block; resize:vertical; min-height:105px }
 .r { display:grid; grid-template-columns:24px minmax(105px, .72fr) minmax(80px,1.55fr) auto; grid-template-areas:"n dt dd act"; gap:12px; align-items:center; padding:8px 18px 8px 24px; min-height:62px; line-height:1.35; font-size:.94rem }
 .r + .r { border-top:1px solid var(--edge) }
+/* The notice between the PIN and Phone rows of a profile from an older version. */
+#weak { margin:4px 18px 14px 24px; line-height:1.5 }
+#weak .btn { min-height:44px; margin-top:10px }
+#weak + .r { border-top:1px solid var(--edge) }
 /* Hold each group's place until the script fills it, so the page below doesn't jump. --row is one row's height. */
 .rows > * { --row:3.875rem }
 #account:empty { height:calc(6 * var(--row) + 1.2rem) }
@@ -203,6 +207,7 @@ dialog.rfs-dialog .row { justify-content:flex-end }
   .gh { padding-inline:16px }
   .list-head,.keys,.site,.notes,.gh-hint,.save { padding-inline:17px }
   .site { margin-inline:0 }
+  #weak { margin-inline:14px }
   .act .cp { min-width:70px }
 }
 @container (max-width:31em) {
@@ -309,7 +314,7 @@ dialog.rfs-dialog .row { justify-content:flex-end }
 }
 @media print {
   html,.rfs-shell,.rfs-scroll-region,.walk,.person { overflow:visible; height:auto; position:static; display:block; background:white; color:#111 }
-  .bar,.more,footer,.gh button,.acts,.jump,.keys,.cursor,.act,.save,.avtools,.restore,.update,.seed .btn { display:none !important }
+  .bar,.more,footer,.gh button,.acts,.jump,.keys,.cursor,.act,.save,.avtools,.restore,.update,.seed .btn,#weak .btn { display:none !important }
   .r,.gh,.person { break-inside:avoid; color:black }
 }
 

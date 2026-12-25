@@ -503,6 +503,78 @@ with sync_playwright() as p:
     check("settings saved with no character type show Lowercase ticked", pg.is_checked("#pwLower"))
     pg.context.close()
 
+    # A profile saved by 1.14.2 or earlier has no mark on its password and PIN, which could be worked out from the seed.
+    def stored(pg):
+        return pg.evaluate("() => JSON.parse(localStorage.getItem('currentIdentity'))")
+
+    def make_old(pg):
+        pg.evaluate("""() => { const s = JSON.parse(localStorage.getItem('currentIdentity'));
+            delete s.current._secure; localStorage.setItem('currentIdentity', JSON.stringify(s)); }""")
+        pg.reload()
+        pg.wait_for_timeout(300)
+
+    def secrets(pg):
+        return val(pg, "Password"), val(pg, "PIN")
+
+    pg = fresh()
+    noticed = [step for step, act in {
+        "first visit": lambda: None,
+        "New identity": lambda: pg.click("#new"),
+        "seed": lambda: (pg.fill("#seedin", "881ed162ae2eb154-c7a2ea20b2f14c94"), pg.click("#loadseed")),
+        "account reroll": lambda: pg.click("[data-section=account]"),
+        "password reroll": lambda: pg.click("[aria-label='New password']"),
+        "password settings": lambda: pg.click("#pwModeChars"),
+        "Undo": lambda: pg.click("#undo"),
+        "Restore": lambda: pg.click("#recent button >> nth=0"),
+        "reload": lambda: pg.reload(),
+    }.items() if (act(), pg.wait_for_timeout(100), pg.is_visible("#weak"))[2]]
+    check("a profile made by this version never shows the older version's notice", noticed == [])
+    check("exports leave the app's own marks out", not [k for k in json.loads(clip(pg, "#copyjson")) if k.startswith("_")])
+    pg.context.close()
+
+    pg = fresh()
+    pg.fill("#site", "example.test")
+    pg.fill("#notes", "Kept")
+    pg.click("#addcustom")
+    old, before = secrets(pg), stored(pg)
+    make_old(pg)
+    check("an older profile keeps its password and PIN", secrets(pg) == old)
+    check("an older profile shows a notice about both", pg.is_visible("#weak") and "password and PIN" in pg.inner_text("#weaktext"))
+    check("Copy on both rows is described by the notice", pg.locator("#account .cp[aria-describedby=weaktext]").evaluate_all(
+        "all => all.map(b => b.getAttribute('aria-label'))") == ["Copy password", "Copy pin"])
+    pg.focus("#weakfix")
+    pg.keyboard.press("Enter")
+    after = stored(pg)
+    check("the notice's button makes a new password and PIN", secrets(pg)[0] != old[0] and secrets(pg)[1] != old[1])
+    drop = lambda s: {**s, "at": 0, "current": {k: v for k, v in s["current"].items() if k not in ("password", "pin", "_secure")}}   # noqa: E731
+    check("the rest of the profile stays as it is", drop(after) == drop(before))
+    check("the notice goes and focus moves to the new password", not pg.is_visible("#weak") and pg.evaluate(
+        "() => document.activeElement.getAttribute('aria-label')") == "Copy password")
+    pg.reload()
+    pg.wait_for_timeout(300)
+    check("the notice stays away after a reload", not pg.is_visible("#weak"))
+    pg.click("#undo")
+    check("Undo brings back the old password and PIN with the notice", secrets(pg) == old and pg.is_visible("#weak"))
+    pg.click("[aria-label='New password']")
+    check("with a new password the notice is about the PIN alone", pg.is_visible("#weak") and "password" not in pg.inner_text("#weak").lower()
+          and pg.inner_text("#weakfix") == "New PIN" and val(pg, "PIN") == old[1])
+    pin = pg.locator("#account .r").nth(4)
+    pin.locator(".field-value").fill("2468")
+    phone = pg.locator("#account .r").nth(5)
+    pg.evaluate("navigator.clipboard.writeText = async () => {}")
+    top = phone.bounding_box()["y"]
+    phone.locator(".cp").click()
+    check("a PIN typed by hand ends the notice without moving the next button", phone.bounding_box()["y"] == top
+          and not pg.is_visible("#weak") and phone.get_attribute("data-copied") is not None)
+    pg.click("[aria-label='New phone']")
+    check("the notice's space closes with the next change", phone.bounding_box()["y"] < top)
+    make_old(pg)
+    pg.click("#new")
+    check("a new profile after an older one shows no notice", not pg.is_visible("#weak"))
+    pg.click("#recent button >> nth=0")
+    check("an older profile restored from Recent shows the notice", pg.is_visible("#weak"))
+    pg.context.close()
+
     pg = fresh()
     for _ in range(100):   # two bios in ten name the city
         if val(pg, "City") in val(pg, "Bio"):

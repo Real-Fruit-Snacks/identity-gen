@@ -99,6 +99,24 @@ MEASURE = """async () => {
 }"""
 
 
+# A profile from an older version has a notice below the PIN.
+OLDER = """async () => {
+    const $ = id => document.getElementById(id), box = $("weak"), fix = $("weakfix");
+    await document.fonts.ready;
+    const rows = () => [...document.querySelectorAll("#account .r")].slice(0, 5).map(r => r.offsetTop + " " + r.offsetHeight).join();
+    if (box.hidden) throw Error("No notice on an older profile");
+    if (box.scrollWidth > box.clientWidth + 1 || $("page-scroll").scrollWidth > $("page-scroll").clientWidth + 1) throw Error("The notice is too wide");
+    fix.scrollIntoView({block: "center", behavior: "instant"});
+    const r = fix.getBoundingClientRect();
+    if (r.width < 43 || r.height < 43 || document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) !== fix) throw Error("Unreachable control " + fix.textContent);
+    const before = rows();
+    document.querySelector("[aria-label='New pin']").click();
+    if (rows() !== before) throw Error("A new PIN moved the rows");
+    fix.click();
+    if (rows() !== before || !box.hidden) throw Error("The new password moved the rows");
+}"""
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     try:
@@ -118,6 +136,14 @@ with sync_playwright() as pw:
             page.evaluate("size => document.documentElement.style.fontSize = size + '%'", size)
             page.evaluate(MEASURE)
             print("[ok] Controls and chooser at", width, height, str(size) + "%")
+        for width, height, size in SIZES:
+            page.set_viewport_size({"width": width, "height": height})
+            page.evaluate("""() => { const s = JSON.parse(localStorage.currentIdentity);
+                delete s.current._secure; localStorage.currentIdentity = JSON.stringify(s); }""")
+            page.reload()
+            page.evaluate("size => document.documentElement.style.fontSize = size + '%'", size)
+            page.evaluate(OLDER)
+        print("[ok] The notice on an older profile fits, and new values keep the password and PIN rows in place")
         page.evaluate("""async () => {
             window.hold = true;
             document.querySelector(".cp").click();
