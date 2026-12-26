@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.15.0
 
 - **Security:** Passwords and PINs now come from the browser’s secure random source. Earlier versions drew them from the profile’s seed, so someone who saw a profile’s name and username could work them out. If you used one of those passwords or PINs anywhere, change it. A saved profile keeps its password and PIN, and now shows a notice with a button that replaces both and nothing else. The old ones stay in **Recent**.
 - Loading a seed restores a profile’s fields and avatar with a new password and PIN. Export a profile to keep its password.
