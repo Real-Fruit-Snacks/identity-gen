@@ -1557,10 +1557,11 @@ try {
         };
         $("laterbtn").onclick = () => $("update").classList.remove("show");
       };
-      if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+      // An active worker means an earlier version is installed. The tab itself has none after a forced reload.
+      if (reg.waiting && reg.active) offer(reg.waiting);
       reg.addEventListener("updatefound", () => {
         const w = reg.installing; if (!w) return;
-        w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) offer(w); });
+        w.addEventListener("statechange", () => { if (w.state === "installed" && reg.active && reg.active !== w) offer(w); });
       });
       setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
     }).catch(() => {});
