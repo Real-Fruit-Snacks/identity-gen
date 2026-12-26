@@ -1,10 +1,16 @@
-"""Browser checks for identity-gen. Run: pip install playwright && playwright install chromium && python tests/test_page.py"""
-import json, re, sys
+"""Browser checks for identity-gen. Run: pip install playwright && playwright install chromium && python tests/test_page.py
+
+--browser webkit or --browser firefox runs them in that browser instead of Chromium.
+"""
+import argparse, json, re, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 URL = (ROOT / "index.html").as_uri()
+ap = argparse.ArgumentParser(description="Browser checks for identity-gen.")
+ap.add_argument("--browser", default="chromium", choices=["chromium", "firefox", "webkit"])
+BROWSER = ap.parse_args().browser
 failures = []
 
 def check(name, ok):
@@ -13,7 +19,7 @@ def check(name, ok):
         failures.append(name)
 
 with sync_playwright() as p:
-    browser = p.chromium.launch()
+    browser = getattr(p, BROWSER).launch()
     ctx = browser.new_context(accept_downloads=True, viewport={"width": 900, "height": 1200})
     page = ctx.new_page()
     errors = []
@@ -163,7 +169,8 @@ with sync_playwright() as p:
 
     # Windows draws a backplate behind text in contrast themes. Solid controls must
     # pair the user's selection colors across the whole button and its children.
-    for scheme in ("light", "dark"):
+    # Safari doesn't run on Windows, and WebKit has no forced-color-adjust.
+    for scheme in ("light", "dark") if BROWSER != "webkit" else ():
         contrast = browser.new_context(forced_colors="active", color_scheme=scheme,
                                        reduced_motion="reduce", viewport={"width": 1250, "height": 860})
         pg = fresh(contrast)

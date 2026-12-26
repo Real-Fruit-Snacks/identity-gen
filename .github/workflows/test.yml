@@ -46,6 +46,26 @@ jobs:
       - run: python tests/test_avatars.py
       - run: python tests/test_layout.py
 
+  webkit:
+    # The same checks in the engine Safari uses.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/AppData/Local/ms-playwright
+          key: playwright-webkit-${{ runner.os }}-${{ hashFiles('tests/requirements.txt') }}
+      - run: pip install -r tests/requirements.txt
+      - run: python -m playwright install webkit
+      - run: python tests/test_page.py --browser webkit
+      - run: python tests/test_avatars.py --browser webkit
+      - run: python tests/test_layout.py --browser webkit
+
   art:
     # The profile gallery is the page's own output for six seeds. Fail if docs/assets/deck-*.svg no longer match
     # what docs/art/make-deck.py draws from index.html: the script changed, or a seed now makes someone else.

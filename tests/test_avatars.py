@@ -1,13 +1,17 @@
 """Check the 14 illustrated avatars and their exported PNGs using only local files."""
+import argparse
 from base64 import b64encode
 from pathlib import Path
-import sys
 
 from playwright.sync_api import sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGE = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "index.html"
+ap = argparse.ArgumentParser(description="Avatar checks.")
+ap.add_argument("path", nargs="?", default=ROOT / "index.html", type=Path)
+ap.add_argument("--browser", default="chromium", choices=["chromium", "firefox", "webkit"])
+args = ap.parse_args()
+PAGE = args.path.resolve()
 STYLES = ("badge", "initials", "pixel", "duck", "lorelei", "notionists", "openPeeps",
           "sunset", "terrain", "house", "marble", "bauhaus", "rings", "bloom")
 SEED = "881ed162ae2eb154-c7a2ea20b2f14c94"
@@ -63,7 +67,7 @@ def verify_avatar(page, style):
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
+    browser = getattr(pw, args.browser).launch()
     try:
         page = browser.new_page(viewport={"width": 1280, "height": 840}, offline=True,
                                 reduced_motion="reduce", accept_downloads=True)

@@ -1263,7 +1263,7 @@ try {
   function paintWeak(hold) {
     const weak = weakSecrets(current), them = weak.length > 1 ? "them" : "it";
     // After an edit the box keeps its size until the next render, so the button being clicked doesn't move away.
-    weakBox.style.minHeight = hold ? weakBox.offsetHeight + "px" : "";
+    weakBox.style.minHeight = hold ? weakBox.getBoundingClientRect().height + "px" : "";
     weakBox.style.visibility = weak.length ? "" : "hidden";
     if (!hold) weakBox.hidden = !weak.length;
     for (const e of walk) {

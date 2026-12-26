@@ -1,10 +1,14 @@
 """Regression checks for the profile, avatar chooser and delayed copy feedback."""
+import argparse
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = (ROOT / "index.html").as_uri()
+ap = argparse.ArgumentParser(description="Layout checks.")
+ap.add_argument("--browser", default="chromium", choices=["chromium", "firefox", "webkit"])
+BROWSER = ap.parse_args().browser
 SIZES = [(1280, 860, 100), (810, 720, 100), (667, 375, 100), (640, 360, 200),
          (390, 780, 100), (390, 655, 150), (320, 560, 200)]
 
@@ -120,7 +124,7 @@ OLDER = """async () => {
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
+    browser = getattr(pw, BROWSER).launch()
     try:
         page = browser.new_page(offline=True, reduced_motion="reduce")
         errors = []
