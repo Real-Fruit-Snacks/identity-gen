@@ -68,7 +68,7 @@ with sync_playwright() as p:
               page.evaluate("""() => document.fonts.check('700 20px "Big Shoulders Stencil"')
                   && document.fonts.check('400 15px "Albert Sans"')
                   && document.fonts.check('500 10.5px "Azeret Mono"')
-                  && getComputedStyle(document.body).fontFamily.startsWith('"Albert Sans"')"""))
+                  && /^"?Albert Sans"?,/.test(getComputedStyle(document.body).fontFamily)"""))
         check(tag + "icon is built in and decodes", page.evaluate("""() => Promise.all([
             new Promise(done => {
                 const link = document.querySelector('link[rel="apple-touch-icon"]');
@@ -135,11 +135,12 @@ with sync_playwright() as p:
             return [window.injected ?? null, /script-src (?!.*'unsafe-inline')/.test(allowed.split("; ").find(p => p.startsWith("script-src")) || "")];
         }""")
         check(tag + "security policy stops injected scripts", ran == [None, True])
-        console = [line for line in console if "injected" not in line and "inline event handler" not in line and "script-src-attr" not in line]
 
         check(tag + "no service worker", page.evaluate("() => !navigator.serviceWorker || !navigator.serviceWorker.controller"))
         check(tag + "no update notice", not page.locator("#update.show").count())
         check(tag + "no page errors", not errors)
+        # The two handlers blocked above are reported here, in Firefox a little later.
+        console = [line for line in console if "injected" not in line and "inline event handler" not in line and "script-src-attr" not in line]
         check(tag + "no console errors", not console)
         check(tag + "no requests beyond the file", not remote)
         for line in errors + console:

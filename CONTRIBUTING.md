@@ -22,6 +22,8 @@ python docs/art/make-deck.py
 git diff --exit-code -- docs/assets/deck-dark.svg docs/assets/deck-light.svg
 ```
 
+The requirement files name every package with its SHA-256 hashes, so pip refuses a changed download. Each file starts with the command that writes it again after a version change.
+
 Two linters look for mistakes such as unused or undeclared names. [ruff.toml](ruff.toml) and [biome.json](biome.json) list their rules. The second needs Node.js.
 
 ```sh
