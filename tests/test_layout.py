@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 
+from browsers import launch
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -124,7 +125,7 @@ OLDER = """async () => {
 
 
 with sync_playwright() as pw:
-    browser = getattr(pw, BROWSER).launch()
+    browser = launch(pw, BROWSER)
     try:
         page = browser.new_page(offline=True, reduced_motion="reduce")
         errors = []

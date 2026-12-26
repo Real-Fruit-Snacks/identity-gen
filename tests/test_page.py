@@ -2,8 +2,9 @@
 
 --browser webkit or --browser firefox runs them in that browser instead of Chromium.
 """
-import argparse, json, re, sys
+import argparse, json, re, sys, time
 from pathlib import Path
+from browsers import launch
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,8 +19,15 @@ def check(name, ok):
     if not ok:
         failures.append(name)
 
+def until(pg, true):
+    """Wait for something the page does on its own, however busy the computer is, and say whether it happened."""
+    end = time.monotonic() + 15
+    while not true() and time.monotonic() < end:
+        pg.wait_for_timeout(50)
+    return true()
+
 with sync_playwright() as p:
-    browser = getattr(p, BROWSER).launch()
+    browser = launch(p, BROWSER)
     ctx = browser.new_context(accept_downloads=True, viewport={"width": 900, "height": 1200})
     page = ctx.new_page()
     errors = []
@@ -134,8 +142,7 @@ with sync_playwright() as p:
     check("cancelling reset keeps the profile", page.text_content("#name") == name)
     page.click("#reset")
     page.click("#confirm button[value=ok]")
-    page.wait_for_timeout(500)
-    check("reset produces a fresh identity", page.text_content("#name") != name)
+    check("reset produces a fresh identity", until(page, lambda: page.text_content("#name") not in ("", name)))
     check("reset only clears this app", page.evaluate("localStorage.getItem('another-app:progress') === 'keep' && localStorage.getItem('rfs-theme') === 'light'"))
     page.click("#addcustom")
     page.keyboard.type("Sample field")
@@ -289,8 +296,8 @@ with sync_playwright() as p:
     tab.click("#new")
     kept = {s["current"]["fullName"] for s in stored(pg, "identityHistory", "[]")}
     check("a second tab keeps the first tab's Recent identities", set(made[:-1]) <= kept)
-    pg.wait_for_timeout(100)
-    check("Recent identities in the other tab follow along", pg.locator("#recent li").count() == len(stored(pg, "identityHistory", "[]")))
+    check("Recent identities in the other tab follow along",
+          until(pg, lambda: pg.locator("#recent li").count() == len(stored(pg, "identityHistory", "[]"))))
     names = []
     for _ in range(3):
         pg.locator('[aria-label="New full name"]').dispatch_event("click")
@@ -312,13 +319,17 @@ with sync_playwright() as p:
     pg.context.close()
 
     # Serve the complete Pages build, then disconnect before the first download.
-    import runpy, tempfile, threading, time
+    import runpy, tempfile, threading
     from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
     stage = tempfile.TemporaryDirectory()
     public = Path(stage.name)
     runpy.run_path(str(ROOT / "tools" / "build-pages.py"))["build"](public)
     failing = {"page": False}
     asked = []
+    class Server(ThreadingHTTPServer):
+        # A new worker asks for 27 files at once. Python lets five connections wait and Windows refuses the rest.
+        # One refused file fails the install, and the page then has no update to offer.
+        request_queue_size = 128
     class Site(SimpleHTTPRequestHandler):
         def __init__(self, *a, **k):
             super().__init__(*a, directory=str(public), **k)
@@ -340,7 +351,7 @@ with sync_playwright() as p:
                 self.wfile.write(b"<h1>Service Unavailable</h1>")
                 return
             super().do_GET()
-    site = ThreadingHTTPServer(("127.0.0.1", 0), Site)
+    site = Server(("127.0.0.1", 0), Site)
     threading.Thread(target=site.serve_forever, daemon=True).start()
 
     # The three character styles share a library that is over half of the page. It loads when one is first shown.
@@ -415,7 +426,7 @@ with sync_playwright() as p:
         div.remove();
         return [window.injected ?? null, sent];
     }""")
-    check("the security policy stops injected scripts and requests", ran == [None, False] and len(blocked) >= 4)
+    check("the security policy stops injected scripts and requests", ran == [None, False] and until(pg, lambda: len(blocked) >= 4))
     ctx.close()
     pg = browser.new_context().new_page()
     pg.on("pageerror", lambda e: errors.append(str(e)))
@@ -435,6 +446,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(500)
     check("worker preserves other apps' caches", pg.evaluate("caches.has('another-app-v1')"))
     check("worker retires old Identity Gen caches", not pg.evaluate("caches.has('identity-gen-v2.1.1-1.12.0')"))
+    check("the first visit offers no update", not pg.is_visible("#reloadbtn"))
     # The first open tab starts without a controller. Its Reload button must
     # still work when a new worker arrives later in the session.
     before_update = pg.text_content("#seedview")
@@ -447,6 +459,26 @@ with sync_playwright() as p:
     pg.wait_for_selector("#name:not(:empty)")
     check("an update on the first visit reloads and keeps the profile",
           pg.text_content("#seedview") == before_update and not pg.is_visible("#reloadbtn"))
+    # A forced reload (Shift + Reload) leaves the tab without a worker. Only Chromium lets a test do one.
+    if BROWSER == "chromium":
+        def forced_reload():
+            with tab.expect_event("load"):
+                pg.context.new_cdp_session(tab).send("Page.reload", {"ignoreCache": True})
+            return tab.evaluate("navigator.serviceWorker.controller === null")
+        tab = pg.context.new_page()
+        tab.on("pageerror", lambda e: errors.append(str(e)))
+        tab.goto(home)
+        check("a forced reload leaves the tab without a worker", forced_reload())
+        worker.write_text(worker.read_text(encoding="utf-8") + "\n// Next build\n", encoding="utf-8")
+        tab.evaluate("async () => { const r = await navigator.serviceWorker.ready; await r.update(); }")
+        check("after a forced reload the tab still offers a new version", until(tab, lambda: tab.is_visible("#reloadbtn")))
+        check("a forced reload while a new version waits offers it again", forced_reload() and until(tab, lambda: tab.is_visible("#reloadbtn")))
+        with tab.expect_event("domcontentloaded", timeout=15000):
+            tab.click("#reloadbtn")
+        tab.wait_for_selector("#name:not(:empty)")
+        check("Reload then installs it", tab.evaluate("navigator.serviceWorker.ready.then(r => !r.waiting && navigator.serviceWorker.controller === r.active)")
+              and not tab.is_visible("#reloadbtn"))
+        tab.close()
     # A later release is seen online but not accepted. Offline, the page must still match the scripts saved with it.
     # Each file carries its release in a comment, so one built for another release shows up in the page that runs it.
     originals = {name: (public / name).read_bytes() for name in ("index.html", "assets/avatars.js")}
@@ -791,8 +823,7 @@ with sync_playwright() as p:
     pg.fill("#notes", "notes")
     pg.locator(".r.next .cp").click()
     pg.keyboard.press("Enter")
-    pg.wait_for_timeout(100)
-    check("after typing notes, clicking Copy then Enter copies the next row", pg.locator(".r[data-copied]").count() == 2 and pg.input_value("#notes") == "notes")
+    check("after typing notes, clicking Copy then Enter copies the next row", until(pg, lambda: pg.locator(".r[data-copied]").count() == 2) and pg.input_value("#notes") == "notes")
     edit(pg, "Location", "Portland, ME")
     pg.locator('[aria-label="New zip"]').dispatch_event("click")
     check("ZIP reroll uses the state's prefix for a city name two states share", val(pg, "ZIP").startswith("041"))

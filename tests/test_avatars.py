@@ -3,6 +3,7 @@ import argparse
 from base64 import b64encode
 from pathlib import Path
 
+from browsers import launch
 from playwright.sync_api import sync_playwright
 
 
@@ -67,7 +68,7 @@ def verify_avatar(page, style):
 
 
 with sync_playwright() as pw:
-    browser = getattr(pw, args.browser).launch()
+    browser = launch(pw, args.browser)
     try:
         page = browser.new_page(viewport={"width": 1280, "height": 840}, offline=True,
                                 reduced_motion="reduce", accept_downloads=True)

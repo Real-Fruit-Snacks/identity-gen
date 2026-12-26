@@ -5,6 +5,7 @@ node_modules/
 dist/
 .venv/
 .ruff_cache/
+__pycache__/
 
 # Local instructions and working files
 AGENTS.md
