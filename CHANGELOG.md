@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.15.1
 
 - **Recent** no longer loses a saved copy of a profile in two rare cases: when you restore the newer copy of a profile and then choose **New identity**, and when another tab has filled the list. Only **New identity** makes room now, and it removes the profile you left alone the longest together with its copies.
 - After a forced reload (<kbd>Shift</kbd> and Reload), the tab offers a new version again.

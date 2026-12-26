@@ -1,4 +1,4 @@
-const VERSION = "1.15.0";
+const VERSION = "1.15.1";
 const CACHE_PREFIX = "identity-gen-";
 const CACHE = CACHE_PREFIX + "rfs3-art-" + VERSION;
 const ASSETS = [
