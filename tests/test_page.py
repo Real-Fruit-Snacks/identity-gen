@@ -577,8 +577,17 @@ with sync_playwright() as p:
     pg.context.close()
 
     # The old values and every new pair are different copies of one profile: none may replace another.
+    def history(pg):
+        return json.loads(pg.evaluate("localStorage.getItem('identityHistory') || '[]'"))
+
     def recent(pg):
-        return [(s["current"]["password"], s["current"]["pin"]) for s in json.loads(pg.evaluate("localStorage.getItem('identityHistory') || '[]'"))]
+        return [(s["current"]["password"], s["current"]["pin"]) for s in history(pg)]
+
+    def seeds(pg):
+        return {s["current"]["seed"] for s in history(pg)}
+
+    def shown_seed(pg):
+        return pg.text_content("#seedview").split("-")[0]
 
     pg = fresh()
     old = secrets(pg)
@@ -611,6 +620,39 @@ with sync_playwright() as p:
     check("Restore of that copy drops no other profile", recent(pg)[:10] == others)
     pg.click("#new")
     check("Recent still ends at ten profiles", len(recent(pg)) == 11 and recent(pg)[:9] == others[1:])
+    pg.context.close()
+
+    # Copies of one profile leave a full list together, with the newest of them.
+    pg = fresh()
+    make_old(pg)
+    old = secrets(pg)
+    pg.click("#weakfix")
+    newer = secrets(pg)
+    for _ in range(10):
+        pg.click("#new")
+    pg.locator("#recent button").last.click()
+    check("Restore brings back the copy with the newer values", secrets(pg) == newer)
+    pg.click("#new")
+    check("New identity from a full Recent list keeps both copies of the open profile", {old, newer} <= set(recent(pg)))
+    check("New identity still ends at ten profiles", len(seeds(pg)) == 10)
+    pg.context.close()
+
+    # A second tab can bring the list to eleven profiles, with two copies of one. Restore is still a swap.
+    pg = fresh()
+    for _ in range(10):
+        pg.click("#new")
+    tab = fresh(pg.context)
+    tab.click("#new")
+    make_old(tab)
+    pg.click("#new")
+    older = "#recent li:has-text('older password and PIN') button"
+    for step in ("#weakfix", older, "#weakfix"):
+        tab.click(step)
+    pg.wait_for_selector(older)
+    kept = seeds(pg) | {shown_seed(pg)}
+    pg.click(older)
+    check("Restore drops no profile when another tab has filled Recent",
+          len(kept) == 12 and seeds(pg) | {shown_seed(pg)} == kept)
     pg.context.close()
 
     pg = fresh()

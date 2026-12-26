@@ -1275,7 +1275,7 @@ try {
   }
   $("weakfix").addEventListener("click", ev => {
     const weak = weakSecrets(current);
-    pushHistory(11);   // the history keeps the old values, and this profile stays open: no other profile has to go
+    loadHistory(); keepCurrent(); saveHistory();   // the history keeps the old values
     current = structuredClone(current);
     for (const key of weak) gen[key](current);
     renderFields();
@@ -1309,7 +1309,7 @@ try {
         loadHistory();
         const at = history.findIndex(s => copyId(s) === copyId(snap));
         const picked = at < 0 ? snap : history.splice(at, 1)[0];
-        if (current) keepCurrent(11);   // a swap: no other profile has to go
+        if (current) keepCurrent();   // a swap: no other profile has to go
         saveHistory(); restore(picked); revealProfile();
       });
       li.append(who, when, btn); ul.append(li);
@@ -1359,15 +1359,16 @@ try {
   const copyId = snap => JSON.stringify([profileId(snap), snap.current.password, snap.current.pin]);
   // Another tab may already have put this profile in the history: keep one copy, this one.
   // A copy with another password or PIN stays, because those may be in use. It does not count towards the limit.
-  function keepCurrent(limit = 10) {
+  function keepCurrent() {
     const mine = snapshot();
     history = history.filter(s => copyId(s) !== copyId(mine));
     history.push(mine);
-    while (new Set(history.map(profileId)).size > limit) history.shift();
   }
-  function pushHistory(limit) {
-    if (!current) return;
-    loadHistory(); keepCurrent(limit); saveHistory();
+  // Only a new identity makes room: the profiles left alone the longest go, each with all its copies.
+  function trimHistory(limit = 10) {
+    const newest = new Map(history.map((s, i) => [profileId(s), i]));
+    const kept = new Set([...newest].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([id]) => id));
+    history = history.filter(s => kept.has(profileId(s)));
   }
   function restore(snap) {
     current = snap.current; seed = snap.seed || hex(8);
@@ -1387,7 +1388,7 @@ try {
     saveHistory(); restore(snap);
   }
   function render(idSeed, photoSeed) {
-    pushHistory();
+    if (current) { loadHistory(); keepCurrent(); trimHistory(); saveHistory(); }
     current = idSeed ? identity(idSeed) : freshIdentity(); current.createdAt = Date.now();
     $("site").value = ""; $("notes").value = "";
     copied = new Map(); cursorAt = 0;
