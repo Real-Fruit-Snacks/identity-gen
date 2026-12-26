@@ -48,6 +48,9 @@
 - Windows builds and browser tests now read the app and examples as UTF-8 regardless of the system text encoding.
 
 ## 1.13.0
+
+This version was not released on its own. Its changes came out with 1.14.0.
+
 - New page layout built around filling in a sign-up form. The fields are listed in the order forms usually ask for them (account, basics, address, profile, extra fields, security questions), one row is marked as next, and <kbd>Enter</kbd> copies it and moves to the next one. Copied rows say "ok · copied" until their value changes, and the bar at the top counts them ("6 of 21 copied", with the site if you entered one).
 - New keys: <kbd>J</kbd> and <kbd>K</kbd> move the marked row, <kbd>R</kbd> gives it a new value, <kbd>E</kbd> edits it. Tabbing to a row's Copy button and pressing Enter copies it and moves focus to the next row's button.
 - The portrait, name and seed stay in view on wide screens. Username, password and avatar rules, Recent identities and Stored on this device are in one Rules section below the list; the Rules link on the username, email handle and password rows jumps to theirs.
