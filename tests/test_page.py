@@ -472,6 +472,97 @@ with sync_playwright() as p:
     pg.context.close()
     stage.cleanup()
 
+    # A seed is typed or pasted by hand: a wrong one is refused with a reason and changes nothing.
+    pg = fresh()
+    seed, name = pg.text_content("#seedview"), pg.text_content("#name")
+    for wrong in ("", "0123456789abcdef", "0123456789abcdef-fedcba987654321", "0123456789abcdeg-fedcba9876543210"):
+        pg.fill("#seedin", wrong)
+        pg.keyboard.press("Enter")
+        check(f"a wrong seed is refused: {wrong or 'empty'}", pg.is_visible("#seed-error") and pg.text_content("#seedview") == seed
+              and pg.get_attribute("#seedin", "aria-invalid") == "true" and pg.text_content("#name") == name)
+    pg.fill("#seedin", "  0123456789ABCDEF-FEDCBA9876543210 ")
+    check("typing again clears the message about the seed", not pg.is_visible("#seed-error"))
+    pg.keyboard.press("Enter")
+    check("a seed loads with capitals and spaces around it", pg.text_content("#seedview") == "0123456789abcdef-fedcba9876543210")
+    pg.context.close()
+
+    # Saved profiles the page can't read may be all the user has of a password: they are left as they are.
+    for what, key, value in (("Recent list", "identityHistory", "[{\"current\": {}}]"), ("Recent list", "identityHistory", "{oops"),
+                             ("profile", "currentIdentity", "{\"current\": 5}")):
+        pg = fresh()
+        pg.click("#new")
+        pg.evaluate("([key, value]) => localStorage.setItem(key, value)", [key, value])
+        pg.reload()
+        pg.wait_for_selector("#name:not(:empty)")
+        pg.click("#new")
+        pg.fill("#notes", "typed later")
+        check(f"an unreadable {what} is kept, with a warning: {value}", pg.is_visible("#storage-warning")
+              and pg.evaluate("key => localStorage.getItem(key)", key) == value)
+        pg.context.close()
+
+    # Storage can also fill up while the page is open.
+    pg = fresh()
+    pg.click("#new")
+    kept = pg.evaluate("localStorage.getItem('identityHistory')")
+    pg.evaluate("() => { Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; }")
+    pg.click("#new")
+    name = pg.text_content("#name")
+    check("full storage gives a warning and keeps what was saved", pg.is_visible("#storage-warning")
+          and pg.evaluate("localStorage.getItem('identityHistory')") == kept)
+    pg.click("#new")
+    pg.click("#undo")
+    check("Undo still works in the tab with full storage", pg.text_content("#name") == name)
+    with pg.expect_download() as saved:
+        pg.click("#dltext")
+    check("a text file can still be saved with full storage", name in saved.value.path().read_text(encoding="utf-8"))
+    pg.evaluate("() => { Storage.prototype.removeItem = () => { throw new DOMException('blocked', 'SecurityError'); }; }")
+    pg.click("#reset")
+    pg.click("#confirm [value=ok]")
+    pg.wait_for_selector("#rfs-toast.is-fail")
+    check("clearing says so when storage refuses, and keeps the profile", "clear" in pg.inner_text("#rfs-toast") and pg.text_content("#name") == name)
+    pg.context.close()
+
+    # A copy the browser refuses must not look like a copy that worked.
+    pg = fresh()
+    pg.evaluate("""() => { navigator.clipboard.writeText = navigator.clipboard.write = async () => { throw new DOMException('no', 'NotAllowedError'); }; }""")
+    row = pg.locator(".r.next")
+    row.locator(".cp").click()
+    pg.wait_for_selector(".cp.fail")
+    check("a refused copy offers Retry and doesn't move on", pg.locator(".r[data-copied]").count() == 0
+          and pg.locator(".r.next .cp").inner_text() == "Retry" and pg.inner_text("#metertext").startswith("0 of"))
+    for button in ("#copytext", "#copyimg"):
+        pg.evaluate("document.getElementById('rfs-toast').className = ''")
+        pg.click(button)
+        pg.wait_for_selector("#rfs-toast.is-fail")
+        check(f"a refused copy is reported by {button}", "Copied" not in pg.inner_text(button))
+    pg.context.close()
+
+    # Everything the user put in is in all three exports.
+    pg = fresh()
+    pg.fill("#site", "example.test")
+    pg.fill("#notes", "First line\nSecond line")
+    for button, text in (("#addcustom", "Referral code"), ("#addsec", "First pet?")):
+        pg.click(button)
+        pg.keyboard.type(text)
+        pg.keyboard.press("Enter")
+    edit(pg, "Password", 'a"b<c>&d')
+    shown_now = {k: val(pg, k) for k in ("Full name", "Username", "Password", "PIN", "Phone", "Street", "ZIP", "Referral code", "First pet?")}
+    text, markdown, data = (clip(pg, b) for b in ("#copytext", "#copymd", "#copyjson"))
+    data = json.loads(data)
+    check("the text export has every value", all(f"{k}: {v}" in text for k, v in shown_now.items())
+          and "Site: example.test" in text and "First line\n  Second line" in text)
+    check("the Markdown export has every value", all(f"| {k} | {v} |" in markdown for k, v in shown_now.items())
+          and "**Site:** example.test" in markdown and "First line\nSecond line" in markdown)
+    check("the JSON export has every value", set(shown_now.values()) <= {*map(str, data.values()), data["custom"][0]["value"], data["security"][0]["answer"]}
+          and data["custom"][0]["label"] == "Referral code" and data["security"][0]["question"] == "First pet?"
+          and data["site"] == "example.test" and data["notes"] == "First line\nSecond line")
+    for button, wanted, ending in (("#dltext", text, ".txt"), ("#dlmd", markdown, ".md")):
+        with pg.expect_download() as saved:
+            pg.click(button)
+        check(f"the saved {ending} file is what Copy gives", saved.value.path().read_bytes() == wanted.encode()
+              and saved.value.suggested_filename == re.sub(r"(?i)[^a-z0-9_-]", "", shown_now["Username"]) + ending)
+    pg.context.close()
+
     pg = fresh()
     pg.click("#addcustom")
     pg.keyboard.type("Code | PIN")
